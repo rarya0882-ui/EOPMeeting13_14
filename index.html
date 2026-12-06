@@ -1,0 +1,3112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>EOP 2026 • Meetings 13 & 14 Interactive Visual Novel</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS, RESET & 100DVH VIEWPORT LOCK
+       ========================================================================== */
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-card: #111827;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --amber: #fbbf24;
+      --amber-light: #fde68a;
+      --orange: #f97316;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --rose: #fb7185;
+      --indigo: #6366f1;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & TOP HUD (CLEAN PORTRAIT vs LANDSCAPE)
+       ========================================================================== */
+    #appShell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-deep);
+    }
+
+    #topHud {
+      position: relative;
+      z-index: 40;
+      width: 100%;
+      padding: max(6px, env(safe-area-inset-top)) 10px 6px 10px;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hud-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .chapter-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .chap-btn {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .chap-btn.active {
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #090d16;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--amber);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title {
+      display: none;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--amber-light);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .hud-btn {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: #1e293b;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .hud-btn:hover { background: #334155; }
+
+    .hud-btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: rgba(165, 180, 252, 0.35);
+      color: #ffffff;
+    }
+
+    .hud-btn-emerald {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .hud-btn-view {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    .hud-btn-label {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .hud-btn-label { display: inline; }
+      .hud-btn { padding: 0 9px; }
+    }
+
+    .hud-row-stages {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-pills-track {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      width: 100%;
+    }
+
+    .stage-pill {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-pill.active {
+      background: linear-gradient(135deg, var(--amber), #f59e0b);
+      color: #090d16;
+      font-weight: 800;
+    }
+
+    .stage-meta-desktop {
+      display: none;
+    }
+
+    /* ==========================================================================
+       3. MAIN VISUAL NOVEL STAGE
+       ========================================================================== */
+    #vnStage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    #bgLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    #bgImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    #bgSvgHost {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.35s ease;
+    }
+
+    #bgSvgHost svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 13, 22, 0.25) 0%,
+        rgba(9, 13, 22, 0.02) 45%,
+        rgba(9, 13, 22, 0.65) 100%
+      );
+      pointer-events: none;
+    }
+
+    #liveClockPill {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 15;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--amber-light);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    #motesLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sun-mote {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.9) 0%, rgba(251, 191, 36, 0) 70%);
+      animation: floatMote linear infinite;
+    }
+
+    @keyframes floatMote {
+      0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.65; }
+      75% { opacity: 0.4; }
+      100% { transform: translate3d(22px, -110px, 0) scale(1.15); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       4. PORTRAIT MODE: CLASSIC VN CENTERED CHARACTER + BOTTOM DIALOGUE BOX
+       Waist/hips down sit naturally BEHIND the z-30 dialogue box.
+       ========================================================================== */
+    #characterOuterPosition {
+      position: absolute;
+      bottom: -16dvh;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 92dvh;
+      width: min(92vw, 480px);
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      transition: left 0.25s ease, bottom 0.2s ease, height 0.2s ease, width 0.2s ease;
+    }
+
+    .char-anim-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      will-change: opacity;
+    }
+
+    .char-breath-loop {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: filter 0.25s ease;
+    }
+
+    .char-sprite-img {
+      height: 100%;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 12px 26px rgba(2, 6, 23, 0.65));
+      display: block;
+    }
+
+    .char-svg-box {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 12px 26px rgba(2, 6, 23, 0.65));
+    }
+
+    .char-svg-box svg {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    @keyframes charFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .anim-fade-in {
+      animation: charFadeIn 0.22s ease-out forwards;
+    }
+
+    .is-speaking .char-breath-loop {
+      filter: brightness(1.03);
+    }
+
+    .is-speaking #speakerBadge {
+      box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.85), 0 4px 16px rgba(251, 191, 36, 0.45);
+    }
+
+    #dialogueBox {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      min-height: 35dvh;
+      max-height: 43dvh;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.84) 0%,
+        rgba(11, 17, 32, 0.94) 40%,
+        rgba(7, 11, 22, 0.98) 100%
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 -14px 36px rgba(2, 6, 23, 0.72);
+      padding: 20px 14px max(10px, env(safe-area-inset-bottom)) 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .speaker-nameplate-row {
+      position: absolute;
+      top: -15px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .nameplate-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #speakerBadge {
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #090d16;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+    }
+
+    .badge-adit { background: linear-gradient(135deg, #38bdf8, #3b82f6); }
+    .badge-sinta { background: linear-gradient(135deg, #fb7185, #ec4899); }
+    .badge-maya { background: linear-gradient(135deg, #fbbf24, #f97316); }
+    .badge-rafi { background: linear-gradient(135deg, #34d399, #14b8a6); }
+    .badge-alex { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+
+    #roleBadge {
+      display: none;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 520px) {
+      #roleBadge { display: inline-block; }
+    }
+
+    #lineCounterPill {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--amber-light);
+      flex-shrink: 0;
+    }
+
+    .dialogue-inner {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .direction-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #stageDirection {
+      font-size: 11px;
+      font-style: italic;
+      color: #fcd34d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pause-legend {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      background: rgba(30, 41, 59, 0.85);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    #dialogueBodyTap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow-y: auto;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    #dialogueLineText {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.5;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .pause-slash {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 3px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fcd34d;
+      font-weight: 800;
+      font-size: 0.78em;
+      vertical-align: middle;
+    }
+
+    .tonic-stress {
+      color: #fde68a;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: rgba(251, 191, 36, 0.75);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .ctrl-btn-tts {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+    }
+
+    .ctrl-btn-auto.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .ctrl-btn-next {
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #090d16;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.32);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. LANDSCAPE MODE (body.mode-landscape)
+       Single-row HUD + Classic VN Full-Width Bottom Dialogue Box covering mid-lower body
+       ========================================================================== */
+    body.mode-landscape #topHud {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      gap: 6px;
+    }
+
+    body.mode-landscape .hud-row-top {
+      flex: 0 0 auto;
+    }
+
+    body.mode-landscape .brand-text {
+      display: none;
+    }
+
+    body.mode-landscape .hud-row-stages {
+      flex: 1;
+      min-width: 0;
+    }
+
+    body.mode-landscape .stage-pills-track {
+      width: 100%;
+      padding: 2px;
+    }
+
+    body.mode-landscape .stage-pill {
+      padding: 3px 5px;
+      font-size: 10px;
+    }
+
+    /* Classic VN Framing in Landscape: Large waist-up sprite behind the bottom dialogue box */
+    body.mode-landscape #characterOuterPosition {
+      left: 50%;
+      bottom: -24dvh;
+      height: 112dvh;
+      width: min(65vw, 520px);
+    }
+
+    /* Classic Bottom VN Dialogue Box spanning full width so character's mid-lower body sits behind it */
+    body.mode-landscape #dialogueBox {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      min-height: 38dvh;
+      max-height: 45dvh;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 16px 16px max(8px, env(safe-area-inset-bottom)) 16px;
+    }
+
+    body.mode-landscape .speaker-nameplate-row {
+      top: -14px;
+      left: 16px;
+      right: 16px;
+    }
+
+    body.mode-landscape #dialogueLineText {
+      font-size: 14.5px;
+      line-height: 1.42;
+    }
+
+    body.mode-landscape .ctrl-btn {
+      min-height: 32px;
+      padding: 0 9px;
+      font-size: 11px;
+    }
+
+    body.mode-landscape .ctrl-btn-next {
+      min-height: 34px;
+      padding: 0 14px;
+      font-size: 12px;
+    }
+
+    body.mode-landscape #liveClockPill {
+      top: 8px;
+      right: 12px;
+      left: auto;
+      font-size: 10px;
+      padding: 4px 9px;
+    }
+
+    /* Landscape Compact Modals (2-column layout so nothing gets cut off) */
+    body.mode-landscape .overlay-backdrop {
+      padding: 8px;
+    }
+
+    body.mode-landscape .modal-card {
+      max-width: 94vw;
+      max-height: 94dvh;
+      padding: 12px 16px;
+      border-radius: 16px;
+    }
+
+    body.mode-landscape .modal-header {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+    }
+
+    body.mode-landscape .modal-title {
+      font-size: 14.5px;
+    }
+
+    body.mode-landscape .title-grid-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+    }
+
+    body.mode-landscape .quiz-grid-wrap {
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    body.mode-landscape .quiz-option-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    /* ==========================================================================
+       6. OVERLAYS & MODALS (PORTRAIT DEFAULT)
+       ========================================================================== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 9, 17, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #111827 0%, #1e293b 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-card-wide {
+      max-width: 760px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chapter-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+      text-align: left;
+    }
+
+    .chapter-select-card {
+      padding: 9px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+
+    .chapter-select-card.selected {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .cast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 8px 0 12px 0;
+      text-align: left;
+    }
+
+    .cast-card {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cast-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .cast-role {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #090d16;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .secondary-cta {
+      width: 100%;
+      min-height: 38px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-option-btn:hover {
+      border-color: var(--amber);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .quiz-option-btn.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #d1fae5;
+    }
+
+    .quiz-option-btn.wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #f43f5e;
+      color: #ffe4e6;
+    }
+
+    .asset-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .asset-chip {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .asset-chip.loaded {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .minutes-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .minutes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .minutes-table th {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--amber-light);
+      padding: 9px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .minutes-table td {
+      padding: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .status-badge-confirmed {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .status-badge-pending {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      color: #fcd34d;
+      font-weight: 800;
+      font-size: 10px;
+    }
+
+    .status-badge-trap {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+      font-weight: 800;
+      font-size: 10px;
+    }
+
+    #toastBanner {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toastBanner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #topHud, #vnStage, #toastBanner, .no-print {
+        display: none !important;
+      }
+      #outputModal {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #outputCard {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        max-height: none !important;
+      }
+      .minutes-table th, .minutes-table td {
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-portrait">
+  <div id="appShell">
+    <div id="toastBanner" role="status" aria-live="polite"></div>
+
+    <!-- ===================================================================
+         TOP HUD (2-Row in Portrait, Single-Row in Landscape)
+         =================================================================== -->
+    <header id="topHud">
+      <div class="hud-row-top">
+        <div class="brand-group">
+          <div class="chapter-switch" role="group" aria-label="Chapter Switcher">
+            <button type="button" class="chap-btn active" id="hudChap13" onclick="switchChapter(13)">M13</button>
+            <button type="button" class="chap-btn" id="hudChap14" onclick="switchChapter(14)">M14</button>
+          </div>
+          <div class="brand-text">
+            <div class="brand-sub" id="hudSubLabel">Meeting 13 • Week 14</div>
+            <div class="brand-title" id="hudTitleLabel">The Class Farewell Gathering &amp; Budget Approval</div>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <div class="score-pill" title="Chapter Mastery Score">
+            <span>★</span>
+            <span id="scoreValue">0</span><span style="opacity:0.55;font-weight:500;">/400</span>
+          </div>
+
+          <button type="button" class="hud-btn hud-btn-view" id="viewModeBtn" onclick="toggleLayoutMode()" title="Switch Portrait / Landscape Layout">
+            <span id="viewModeIcon">↔</span>
+            <span class="hud-btn-label" id="viewModeLabel">Landscape</span>
+          </button>
+
+          <button type="button" class="hud-btn hud-btn-primary" onclick="openModal('assetModal')" title="Check or upload .webp sprites, backgrounds & .mp3 audio">
+            <span>📁</span>
+            <span class="hud-btn-label">Assets</span>
+          </button>
+
+          <button type="button" class="hud-btn" onclick="openReferenceModal()" title="Phrases & Formulas">
+            <span>🆘</span>
+            <span class="hud-btn-label" id="refBtnLabel">Phrases</span>
+          </button>
+
+          <button type="button" class="hud-btn hud-btn-emerald" onclick="openOutputModal()" title="Action Minutes / 5-Box Solution Plan">
+            <span>📋</span>
+            <span class="hud-btn-label" id="outBtnLabel">Minutes</span>
+          </button>
+
+          <button type="button" class="hud-btn" id="audioToggleBtn" onclick="toggleAudio()" title="Toggle Sound Effects & BGM">
+            <span id="audioIcon">🔊</span>
+            <span class="hud-btn-label" id="audioText">Sound</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-row-stages">
+        <nav class="stage-pills-track" aria-label="Chapter Stages">
+          <button type="button" class="stage-pill active" id="stagePill1" onclick="jumpToStage(1)">1. Socializing</button>
+          <button type="button" class="stage-pill" id="stagePill2" onclick="jumpToStage(2)">2. Opening</button>
+          <button type="button" class="stage-pill" id="stagePill3" onclick="jumpToStage(3)">3. Debate</button>
+          <button type="button" class="stage-pill" id="stagePill4" onclick="jumpToStage(4)">4. Consensus</button>
+        </nav>
+
+        <div class="stage-meta-desktop">
+          <span id="stageTitleLabel" style="color:#fde68a;font-weight:700;">STAGE 1: WORKPLACE SOCIALIZING</span>
+          <span>•</span>
+          <span id="stageTimeLabel" style="font-family:var(--font-mono);">0:00–1:30</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN FULL-VIEWPORT VISUAL NOVEL STAGE (100dvh)
+         =================================================================== -->
+    <main id="vnStage">
+      <div id="bgLayer" onclick="advanceDialogue()">
+        <img id="bgImg" alt="Scene Background" />
+        <div id="bgSvgHost"></div>
+        <div class="bg-vignette"></div>
+      </div>
+
+      <!-- Live Time Zone Badge (Visible in Meeting 14) -->
+      <div id="liveClockPill" class="hidden">
+        <span>🇮🇩 JKT 10:00 WIB</span>
+        <span style="opacity:0.5;">|</span>
+        <span>🇸🇬 SGP 11:00 UTC+8</span>
+      </div>
+
+      <div id="motesLayer"></div>
+
+      <!-- Single Active Character Layer -->
+      <div id="characterOuterPosition">
+        <div id="charAnimWrap" class="char-anim-wrap">
+          <div class="char-breath-loop" id="charRenderHost"></div>
+        </div>
+      </div>
+
+      <!-- Dialogue Box -->
+      <section id="dialogueBox" aria-label="Dialogue Teleprompter">
+        <div class="speaker-nameplate-row">
+          <div class="nameplate-left">
+            <span id="speakerBadge" class="badge-sinta">Sinta</span>
+            <span id="roleBadge">Planning &amp; Headcount Coordinator</span>
+          </div>
+          <span id="lineCounterPill">1 / 19</span>
+        </div>
+
+        <div class="dialogue-inner">
+          <div class="direction-bar">
+            <span id="stageDirection">(Warm smile, waving slightly)</span>
+            <span class="pause-legend"><strong style="color:#fbbf24;">/</strong> = 1s pause</span>
+          </div>
+
+          <div id="dialogueBodyTap" onclick="advanceDialogue()">
+            <p id="dialogueLineText"></p>
+          </div>
+
+          <div class="controls-bar">
+            <div class="controls-left">
+              <button type="button" class="ctrl-btn" id="prevBtn" onclick="prevDialogue()">
+                <span>←</span>
+                <span>Back</span>
+              </button>
+
+              <button type="button" class="ctrl-btn ctrl-btn-tts" onclick="speakLineTTS()" title="Read line aloud">
+                <span>🗣️</span>
+                <span>Speak</span>
+              </button>
+
+              <button type="button" class="ctrl-btn ctrl-btn-auto" id="autoBtn" onclick="toggleAutoPlay()" title="Auto-advance lines">
+                <span>⏱️</span>
+                <span id="autoLabel">Auto</span>
+              </button>
+            </div>
+
+            <button type="button" class="ctrl-btn-next" id="nextBtn" onclick="advanceDialogue()">
+              <span id="nextBtnText">Next</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         START / TITLE OVERLAY (SUPPORTS PORTRAIT & LANDSCAPE)
+         =================================================================== -->
+    <div id="titleOverlay" class="overlay-backdrop">
+      <div class="modal-card">
+        <div class="title-grid-wrap">
+          <div style="text-align:center;">
+            <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(251,191,36,0.16);border:1px solid rgba(251,191,36,0.45);color:#fcd34d;font-size:11px;font-weight:800;letter-spacing:0.05em;margin-bottom:8px;">
+              EOP 2026 • COMBINED EDITION
+            </div>
+            <h1 style="margin:0 0 6px 0;font-size:20px;line-height:1.25;font-weight:800;color:#ffffff;">
+              Meetings 13 &amp; 14 Interactive Visual Novel
+            </h1>
+            <p style="margin:0 0 10px 0;font-size:12.5px;line-height:1.45;color:#cbd5e1;">
+              Select a chapter to begin. Switch anytime between <strong>Portrait</strong> and <strong>Landscape</strong> view in the top bar.
+            </p>
+
+            <div class="chapter-select-grid">
+              <button type="button" class="chapter-select-card selected" id="titleChap13" onclick="selectTitleChapter(13)">
+                <div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:2px;">CHAPTER 1 • M13</div>
+                <div style="font-size:12.5px;font-weight:800;color:#ffffff;">Farewell &amp; Budget</div>
+                <div style="font-size:10.5px;color:#94a3b8;">19 Lines • 4 Quizzes</div>
+              </button>
+
+              <button type="button" class="chapter-select-card" id="titleChap14" onclick="selectTitleChapter(14)">
+                <div style="font-size:10px;font-weight:800;color:#fbbf24;margin-bottom:2px;">CHAPTER 2 • M14</div>
+                <div style="font-size:12.5px;font-weight:800;color:#ffffff;">Cross-Border Crisis</div>
+                <div style="font-size:10.5px;color:#94a3b8;">20 Lines • 4 Quizzes</div>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="cast-grid" id="titleCastGrid"></div>
+
+            <button type="button" class="primary-cta" onclick="startExperience()">
+              <span id="startBtnLabel">▶ Start Meeting 13 Simulation</span>
+            </button>
+
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="secondary-cta" style="flex:1;" onclick="toggleLayoutMode()">
+                <span id="titleModeToggleLabel">↔ Switch to Landscape</span>
+              </button>
+              <button type="button" class="secondary-cta" style="flex:1;" onclick="openModal('assetModal')">
+                <span>📁 Assets (<span id="titleAssetBadge">0</span>/65)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 1: STUDENT TRAP CHECKPOINT QUIZ
+         =================================================================== -->
+    <div id="quizModal" class="overlay-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="quizStageHeading">Stage 1 Checkpoint: Avoid the Trap!</h2>
+          <span style="padding:3px 9px;border-radius:8px;background:rgba(251,191,36,0.2);color:#fde68a;font-size:11px;font-weight:800;">+100 PTS</span>
+        </div>
+
+        <div class="quiz-grid-wrap">
+          <div>
+            <div style="padding:9px 11px;border-radius:11px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.38);margin-bottom:10px;">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#fda4af;margin-bottom:2px;">
+                ⚠️ Student Trap Warning
+              </div>
+              <div id="quizTrapDesc" style="font-size:11.5px;color:#ffe4e6;line-height:1.4;"></div>
+            </div>
+
+            <p id="quizPromptText" style="margin:0 0 10px 0;font-size:13.5px;font-weight:700;color:#ffffff;line-height:1.4;"></p>
+          </div>
+
+          <div>
+            <div id="quizOptionsHost"></div>
+
+            <div id="quizFeedbackBox" class="hidden" style="margin-top:8px;padding:10px;border-radius:11px;background:rgba(15,23,42,0.95);border:1px solid var(--border-strong);">
+              <div id="quizFeedbackTitle" style="font-size:12.5px;font-weight:800;margin-bottom:3px;"></div>
+              <div id="quizFeedbackText" style="font-size:11.5px;color:#cbd5e1;line-height:1.4;margin-bottom:4px;"></div>
+              <div id="quizCitationText" style="font-size:10.5px;color:#94a3b8;font-style:italic;margin-bottom:8px;"></div>
+              <button type="button" class="primary-cta" style="margin-bottom:0;min-height:38px;font-size:12.5px;" onclick="continueAfterQuiz()">
+                <span id="quizContinueLabel">Continue →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 2: SAME-FOLDER ASSET STATUS & MANUAL UPLOADER
+         =================================================================== -->
+    <div id="assetModal" class="overlay-backdrop hidden">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 class="modal-title">📁 Same-Folder &amp; Local Asset Manager (65 Files)</h2>
+          <button type="button" class="close-btn" onclick="closeModal('assetModal')" aria-label="Close">✕</button>
+        </div>
+
+        <p style="margin:0 0 10px 0;font-size:12px;color:#cbd5e1;line-height:1.45;">
+          When hosted online (GitHub Pages / Netlify / Google Sites), place all <strong>.webp</strong> sprites, <strong>.webp</strong> backgrounds, and <strong>.mp3</strong> audio files in the <strong>same folder</strong> as this HTML file—they load automatically. For local offline testing, bulk-select them below. Flat <code>#00FF00</code> chroma green is keyed out automatically.
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+          <label class="primary-cta" style="width:auto;padding:0 14px;min-height:38px;margin-bottom:0;cursor:pointer;font-size:12.5px;">
+            <span>Select .webp / .mp3 Files</span>
+            <input type="file" id="assetFileInput" multiple accept="image/webp,image/png,audio/mpeg,audio/mp3" style="display:none;" onchange="handleAssetUpload(event)" />
+          </label>
+
+          <div style="flex:1;min-width:155px;background:rgba(15,23,42,0.9);padding:6px 10px;border-radius:10px;border:1px solid var(--border-subtle);">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;">
+              <span style="color:#cbd5e1;font-weight:600;">Green Key Sensitivity</span>
+              <span id="chromaThresholdVal" style="color:#6ee7b7;font-family:var(--font-mono);font-weight:700;">125</span>
+            </div>
+            <input type="range" min="70" max="185" value="125" style="width:100%;" oninput="updateChromaSensitivity(this.value)" />
+          </div>
+
+          <div style="flex:1;min-width:155px;background:rgba(15,23,42,0.9);padding:6px 10px;border-radius:10px;border:1px solid var(--border-subtle);">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;">
+              <span style="color:#cbd5e1;font-weight:600;">Sprite Vertical Offset</span>
+              <span id="spriteOffsetVal" style="color:#fde68a;font-family:var(--font-mono);font-weight:700;">Auto</span>
+            </div>
+            <input type="range" min="-28" max="4" value="-16" style="width:100%;" oninput="updateSpriteVerticalOffset(this.value)" />
+          </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:#fde68a;text-transform:uppercase;letter-spacing:0.04em;">
+          Matched Assets (<span id="loadedAssetCount">0</span> / 65)
+        </div>
+        <div id="assetChecklistHost" class="asset-status-grid"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 3: CONTEXT-AWARE REFERENCE (M13 SURVIVAL PHRASES / M14 FORMULAS)
+         =================================================================== -->
+    <div id="referenceModal" class="overlay-backdrop hidden">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 class="modal-title" id="refModalTitle">🆘 Technical &amp; Meeting Survival Phrases</h2>
+          <button type="button" class="close-btn" onclick="closeModal('referenceModal')" aria-label="Close">✕</button>
+        </div>
+        <div id="referenceModalBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 4: CONTEXT-AWARE ARTIFACT (M13 ACTION MINUTES / M14 5-BOX PLAN)
+         =================================================================== -->
+    <div id="outputModal" class="overlay-backdrop hidden">
+      <div class="modal-card modal-card-wide" id="outputCard">
+        <div class="modal-header">
+          <div>
+            <div id="outModalSub" style="font-size:10px;font-weight:800;color:#fbbf24;text-transform:uppercase;letter-spacing:0.05em;">
+              Sub-CPMK 4.2 • LMS E-Portfolio Artifact
+            </div>
+            <h2 class="modal-title" id="outModalTitle">📋 4-Column Action Minutes Matrix</h2>
+          </div>
+          <button type="button" class="close-btn no-print" onclick="closeModal('outputModal')" aria-label="Close">✕</button>
+        </div>
+
+        <div id="outputModalBody"></div>
+
+        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="primary-cta" style="flex:1;min-width:130px;margin-bottom:0;min-height:40px;" onclick="copyOutputText()">
+            <span>📋 Copy Text</span>
+          </button>
+          <button type="button" class="secondary-cta" style="flex:1;min-width:130px;min-height:40px;" onclick="downloadOutputCsv()">
+            <span>📥 Export CSV</span>
+          </button>
+          <button type="button" class="secondary-cta" style="flex:1;min-width:130px;min-height:40px;" onclick="window.print()">
+            <span>🖨️ Print / PDF</span>
+          </button>
+          <button type="button" class="primary-cta" id="nextChapterCta" style="flex:1.4;min-width:170px;margin-bottom:0;min-height:40px;background:linear-gradient(135deg,#38bdf8,#3b82f6);color:#090d16;" onclick="goToChapter14FromOutput()">
+            <span>▶ Continue to Meeting 14 →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. UNIFIED 65-FILE ASSET MANIFEST (SAME-FOLDER & ASSETS/ COMPATIBLE)
+       ========================================================================== */
+    const ASSET_MANIFEST = {
+      sprites: [
+        'adit_welcome.webp', 'adit_invite.webp', 'adit_confirm.webp',
+        'sinta_wave.webp', 'sinta_present.webp', 'sinta_agree.webp',
+        'maya_excited.webp', 'maya_think.webp', 'maya_agree.webp',
+        'rafi_casual.webp', 'rafi_caution.webp', 'rafi_clarify.webp',
+        'alex_welcome.webp', 'alex_caution.webp', 'alex_confirm.webp'
+      ],
+      bg: [
+        'bg_lounge_entrance_morning.webp',
+        'bg_lounge_table_morning.webp',
+        'bg_lounge_table_midday.webp',
+        'bg_zoom_split_morning.webp',
+        'bg_zoom_split_midday.webp'
+      ],
+      bgm: [
+        'bgm_stage1_morning_cafe.mp3',
+        'bgm_stage2_3_brainstorm.mp3',
+        'bgm_stage4_consensus.mp3',
+        'bgm_m14_stage1_crossborder.mp3',
+        'bgm_m14_stage2_3_negotiation.mp3',
+        'bgm_m14_stage4_agreement.mp3'
+      ],
+      voices: [
+        'voice_sinta_01.mp3', 'voice_rafi_01.mp3', 'voice_sinta_02.mp3', 'voice_rafi_02.mp3',
+        'voice_adit_01.mp3', 'voice_adit_02.mp3', 'voice_adit_03.mp3',
+        'voice_sinta_03.mp3', 'voice_maya_01.mp3', 'voice_rafi_03.mp3', 'voice_rafi_04.mp3', 'voice_adit_04.mp3', 'voice_maya_02.mp3',
+        'voice_adit_05.mp3', 'voice_adit_06.mp3', 'voice_adit_07.mp3', 'voice_adit_08.mp3', 'voice_rafi_05.mp3', 'voice_adit_09.mp3',
+        'voice_m14_sinta_01.mp3', 'voice_m14_alex_01.mp3', 'voice_m14_maya_01.mp3', 'voice_m14_sinta_02.mp3', 'voice_m14_alex_02.mp3',
+        'voice_m14_sinta_03.mp3', 'voice_m14_alex_03.mp3', 'voice_m14_maya_02.mp3', 'voice_m14_alex_04.mp3',
+        'voice_m14_maya_03.mp3', 'voice_m14_sinta_04.mp3', 'voice_m14_alex_05.mp3', 'voice_m14_sinta_05.mp3',
+        'voice_m14_alex_06.mp3', 'voice_m14_maya_04.mp3', 'voice_m14_alex_07.mp3',
+        'voice_m14_sinta_06.mp3', 'voice_m14_alex_08.mp3', 'voice_m14_sinta_07.mp3', 'voice_m14_alex_09.mp3'
+      ]
+    };
+
+    /* ==========================================================================
+       2. CHAPTER DATA (MEETING 13 & MEETING 14)
+       ========================================================================== */
+    const CHAPTERS = {
+      13: {
+        sub: 'Meeting 13 • Week 14',
+        title: 'The Class Farewell Gathering & Budget Approval',
+        refBtnLabel: 'Phrases',
+        outBtnLabel: 'Minutes',
+        stagePills: ['1. Socializing', '2. Opening', '3. Debate', '4. Consensus'],
+        cast: [
+          { name: 'Adit (Chair)', role: 'Leader & Timekeeper', color: '#38bdf8' },
+          { name: 'Sinta', role: 'Headcount Coordinator', color: '#fb7185' },
+          { name: 'Maya', role: 'Creative & Logistics', color: '#fbbf24' },
+          { name: 'Rafi', role: 'Finance & Verification', color: '#34d399' }
+        ],
+        characters: {
+          adit: { name: 'Adit (Chair)', role: 'Meeting Leader & Timekeeper', badgeClass: 'badge-adit' },
+          sinta: { name: 'Sinta', role: 'Planning & Headcount Coordinator', badgeClass: 'badge-sinta' },
+          maya: { name: 'Maya', role: 'Creative & Logistics Enthusiast', badgeClass: 'badge-maya' },
+          rafi: { name: 'Rafi', role: 'Finance & Verification Checker', badgeClass: 'badge-rafi' }
+        },
+        stages: {
+          1: { title: 'STAGE 1: WORKPLACE SOCIALIZING & RAPPORT', time: '0:00–1:30', bg: 'bg_lounge_entrance_morning.webp', bgm: 'bgm_stage1_morning_cafe.mp3' },
+          2: { title: 'STAGE 2: MEETING OPENING & CHAIRING', time: '1:30–3:00', bg: 'bg_lounge_table_morning.webp', bgm: 'bgm_stage2_3_brainstorm.mp3' },
+          3: { title: 'STAGE 3: COLLABORATIVE DEBATE & DISAGREEMENT', time: '3:00–7:00', bg: 'bg_lounge_table_morning.webp', bgm: 'bgm_stage2_3_brainstorm.mp3' },
+          4: { title: 'STAGE 4: SHARED DECISION & STATUS TRACKING', time: '7:00–10:00', bg: 'bg_lounge_table_midday.webp', bgm: 'bgm_stage4_consensus.mp3' }
+        },
+        script: [
+          {
+            stage: 1, speaker: 'sinta', sprite: 'sinta_wave.webp', voice: 'voice_sinta_01.mp3', sfx: 'wave',
+            direction: '(Warm smile, waving slightly)',
+            tts: 'Good morning, Rafi! How was your weekend?',
+            html: '“Good <span class="tonic-stress">morning</span>, Rafi! <span class="pause-slash">/</span> How was your <span class="tonic-stress">weekend</span>?”'
+          },
+          {
+            stage: 1, speaker: 'rafi', sprite: 'rafi_casual.webp', voice: 'voice_rafi_01.mp3', sfx: 'casual',
+            direction: '(Friendly, putting iced coffee on table)',
+            tts: 'Pretty good, Sinta! I spent Sunday resting. How about you?',
+            html: '“Pretty <span class="tonic-stress">good</span>, Sinta! <span class="pause-slash">/</span> I spent Sunday <span class="tonic-stress">resting</span>. <span class="pause-slash">/</span> How about <span class="tonic-stress">you</span>?”'
+          },
+          {
+            stage: 1, speaker: 'sinta', sprite: 'sinta_wave.webp', voice: 'voice_sinta_02.mp3', sfx: 'excited',
+            direction: '(Enthusiastic, tapping planner)',
+            tts: 'It was great! Ready for our class gathering planning chat?',
+            html: '“It was <span class="tonic-stress">great</span>! <span class="pause-slash">/</span> Ready for our class <span class="tonic-stress">gathering</span> planning chat?”'
+          },
+          {
+            stage: 1, speaker: 'rafi', sprite: 'rafi_casual.webp', voice: 'voice_rafi_02.mp3', sfx: 'confirm',
+            direction: '(Nodding, taking a seat)',
+            tts: 'Yes, definitely. Adit is already here, so let us get down to business.',
+            html: '“Yes, <span class="tonic-stress">definitely</span>. <span class="pause-slash">/</span> Adit is already <span class="tonic-stress">here</span>, <span class="pause-slash">/</span> so let us get down to <span class="tonic-stress">business</span>.”'
+          },
+          {
+            stage: 2, speaker: 'adit', sprite: 'adit_welcome.webp', voice: 'voice_adit_01.mp3', sfx: 'confirm',
+            direction: '(Checking digital tablet, looking around table)',
+            tts: 'Thank you for joining, everyone. We have ten minutes for this discussion.',
+            html: '“Thank you for <span class="tonic-stress">joining</span>, everyone. <span class="pause-slash">/</span> We have <span class="tonic-stress">ten minutes</span> for this discussion.”'
+          },
+          {
+            stage: 2, speaker: 'adit', sprite: 'adit_welcome.webp', voice: 'voice_adit_02.mp3', sfx: 'casual',
+            direction: '(Direct eye contact with group)',
+            tts: 'Our purpose today is to agree on the schedule for our class farewell dinner and shirts.',
+            html: '“Our <span class="tonic-stress">purpose</span> today is to agree on the <span class="tonic-stress">schedule</span> <span class="pause-slash">/</span> for our class farewell <span class="tonic-stress">dinner and shirts</span>.”'
+          },
+          {
+            stage: 2, speaker: 'adit', sprite: 'adit_invite.webp', voice: 'voice_adit_03.mp3', sfx: 'wave',
+            direction: '(Gesturing politely towards Sinta)',
+            tts: 'Sinta, could you explain what you have prepared so far?',
+            html: '“<span class="tonic-stress">Sinta</span>, <span class="pause-slash">/</span> could you explain what you have <span class="tonic-stress">prepared</span> so far?”'
+          },
+          {
+            stage: 3, speaker: 'sinta', sprite: 'sinta_present.webp', voice: 'voice_sinta_03.mp3', sfx: 'confirm',
+            direction: '(Presenting planner timeline)',
+            tts: "I suggest collecting the final headcount by Wednesday afternoon because the cafe needs three days' notice.",
+            html: '“I <span class="tonic-stress">suggest</span> collecting the final headcount by <span class="tonic-stress">Wednesday afternoon</span> <span class="pause-slash">/</span> because the cafe needs <span class="tonic-stress">three days\' notice</span>.”'
+          },
+          {
+            stage: 3, speaker: 'maya', sprite: 'maya_excited.webp', voice: 'voice_maya_01.mp3', sfx: 'excited',
+            direction: '(Leaning forward excitedly)',
+            tts: 'Why wait until Wednesday? Let us pay the booking deposit right now so we do not lose the venue!',
+            html: '“<span class="tonic-stress">Why wait</span> until Wednesday? <span class="pause-slash">/</span> Let us pay the booking deposit <span class="tonic-stress">right now</span> <span class="pause-slash">/</span> so we do not <span class="tonic-stress">lose</span> the venue!”'
+          },
+          {
+            stage: 3, speaker: 'rafi', sprite: 'rafi_caution.webp', voice: 'voice_rafi_03.mp3', sfx: 'caution',
+            direction: '(Gentle hand gesture, polite tone)',
+            tts: 'I see your point, Maya, but our class fund budget is still pending with the lecturer.',
+            html: '“I <span class="tonic-stress">see your point</span>, Maya, <span class="pause-slash">/</span> but our class fund budget is still <span class="tonic-stress">pending</span> with the lecturer.”'
+          },
+          {
+            stage: 3, speaker: 'rafi', sprite: 'rafi_caution.webp', voice: 'voice_rafi_04.mp3', sfx: 'caution',
+            direction: '(Proposing constructive alternative)',
+            tts: 'Could we finalize the headcount first before making any non-refundable payments?',
+            html: '“Could we <span class="tonic-stress">finalize</span> the headcount <span class="tonic-stress">first</span> <span class="pause-slash">/</span> before making any <span class="tonic-stress">non-refundable</span> payments?”'
+          },
+          {
+            stage: 3, speaker: 'adit', sprite: 'adit_invite.webp', voice: 'voice_adit_04.mp3', sfx: 'confirm',
+            direction: '(Nodding approvingly, managing turn)',
+            tts: 'That sounds like a sensible precaution. Sinta, Maya, does that timeline work for you?',
+            html: '“That sounds like a <span class="tonic-stress">sensible precaution</span>. <span class="pause-slash">/</span> Sinta, Maya, <span class="pause-slash">/</span> does that timeline <span class="tonic-stress">work</span> for you?”'
+          },
+          {
+            stage: 3, speaker: 'maya', sprite: 'maya_agree.webp', voice: 'voice_maya_02.mp3', sfx: 'wave',
+            direction: '(Relaxed smile, nodding in agreement)',
+            tts: 'Yes, that makes sense. Better to be safe with the money.',
+            html: '“Yes, that <span class="tonic-stress">makes sense</span>. <span class="pause-slash">/</span> Better to be <span class="tonic-stress">safe</span> with the money.”'
+          },
+          {
+            stage: 4, speaker: 'adit', sprite: 'adit_confirm.webp', voice: 'voice_adit_05.mp3', sfx: 'confirm',
+            direction: '(Typing notes on shared tablet)',
+            tts: 'Great. Let me confirm the decisions we have agreed on so far:',
+            html: '“Great. <span class="pause-slash">/</span> Let me <span class="tonic-stress">confirm</span> the decisions we have <span class="tonic-stress">agreed</span> on so far:”'
+          },
+          {
+            stage: 4, speaker: 'adit', sprite: 'adit_confirm.webp', voice: 'voice_adit_06.mp3', sfx: 'confirm',
+            direction: '(Clear deliberate pacing)',
+            tts: 'Sinta will close the student headcount by Wednesday at 3:00 PM.',
+            html: '“<span class="tonic-stress">Sinta</span> will close the student <span class="tonic-stress">headcount</span> <span class="pause-slash">/</span> by <span class="tonic-stress">Wednesday at 3:00 PM</span>.”'
+          },
+          {
+            stage: 4, speaker: 'adit', sprite: 'adit_confirm.webp', voice: 'voice_adit_07.mp3', sfx: 'confirm',
+            direction: '(Looking at Rafi)',
+            tts: 'Rafi will verify cafe package prices by Thursday at 10:00 AM.',
+            html: '“<span class="tonic-stress">Rafi</span> will verify cafe package <span class="tonic-stress">prices</span> <span class="pause-slash">/</span> by <span class="tonic-stress">Thursday at 10:00 AM</span>.”'
+          },
+          {
+            stage: 4, speaker: 'adit', sprite: 'adit_confirm.webp', voice: 'voice_adit_08.mp3', sfx: 'confirm',
+            direction: '(Looking at Maya)',
+            tts: 'Maya will draft the custom shirt artwork by Thursday noon.',
+            html: '“<span class="tonic-stress">Maya</span> will draft the custom shirt <span class="tonic-stress">artwork</span> <span class="pause-slash">/</span> by <span class="tonic-stress">Thursday noon</span>.”'
+          },
+          {
+            stage: 4, speaker: 'rafi', sprite: 'rafi_clarify.webp', voice: 'voice_rafi_05.mp3', sfx: 'caution',
+            direction: '(Raising hand slightly to clarify)',
+            tts: 'And to confirm our status: lecturer fund approval is still pending, correct?',
+            html: '“And to confirm our <span class="tonic-stress">status</span>: <span class="pause-slash">/</span> lecturer fund approval is <span class="tonic-stress">still pending</span>, <span class="pause-slash">/</span> <span class="tonic-stress">correct</span>?”'
+          },
+          {
+            stage: 4, speaker: 'adit', sprite: 'adit_confirm.webp', voice: 'voice_adit_09.mp3', sfx: 'excited',
+            direction: '(Firm and clear confirmation)',
+            tts: 'Exactly. Fund approval is pending. We submit the proposal Thursday at 2:00 PM. Thank you, team!',
+            html: '“<span class="tonic-stress">Exactly</span>. <span class="pause-slash">/</span> Fund approval is <span class="tonic-stress">pending</span>. <span class="pause-slash">/</span> We submit the proposal <span class="tonic-stress">Thursday at 2:00 PM</span>. <span class="pause-slash">/</span> Thank you, team!”'
+          }
+        ],
+        quizzes: {
+          1: {
+            trap: 'Jumping straight into tasks like a robot OR getting lost in 10 minutes of unfocused gossip.',
+            question: 'After brief weekend small talk, how do you professionally transition into the meeting agenda?',
+            options: [
+              { text: '“Okay whatever, hurry up and tell me the cafe price right now.”', correct: false },
+              { text: '“Yes, definitely. Adit is already here, so let us get down to business.”', correct: true },
+              { text: '“Wait, let us talk about last night’s football match for 15 more minutes.”', correct: false }
+            ],
+            explanation: 'Using “Shall we get down to business?” or “Let us look at today’s agenda” bridges rapport smoothly into focused work.',
+            citation: 'Syllabus Citation: Simon Sweeney Unit 1; DK Business English Units 1 & 30.'
+          },
+          2: {
+            trap: 'Starting with vague statements like “Okay, talk guys” without setting timeframes or objectives.',
+            question: 'Which opening formula best establishes chairing structure at the start of a short meeting?',
+            options: [
+              { text: '“Thank you for joining, everyone. We have ten minutes, and our purpose today is to agree on the schedule.”', correct: true },
+              { text: '“Hi guys, just say whatever ideas you have whenever you want.”', correct: false },
+              { text: '“I already decided everything myself, so nobody needs to speak.”', correct: false }
+            ],
+            explanation: 'Effective Chairs welcome participants, set a clear time boundary (10 minutes), state the specific objective, and invite the first speaker.',
+            citation: 'Syllabus Citation: Simon Sweeney Unit 10; Market Leader Unit 2 (Skills).'
+          },
+          3: {
+            trap: 'Blunt rejection (“No! That is wrong!”) OR passive silence when a teammate proposes a risky rush payment.',
+            question: 'How does Rafi diplomatically push back against paying a non-refundable deposit too early?',
+            options: [
+              { text: '“No, Maya! That is a terrible idea and you forgot about the budget!”', correct: false },
+              { text: '“I see your point, Maya, but our budget is still pending. Could we finalize the headcount first?”', correct: true },
+              { text: '(Stay completely silent and let Maya transfer the money without approval.)', correct: false }
+            ],
+            explanation: 'Acknowledge the teammate’s enthusiasm (“I see your point, but...”), state the constraint politely, and offer a constructive modal alternative (“Could we...?”).',
+            citation: 'Syllabus Citation: DK Business English Units 24 & 25; Paul Emmerson Units 29 & 31.'
+          },
+          4: {
+            trap: 'The “Everything is Done” fallacy: assuming internal team agreement means the budget is officially approved.',
+            question: 'Before closing the meeting, what crucial truth-tracking verification must be recorded in the Action Minutes?',
+            options: [
+              { text: 'Mark the Class Fund Budget as “100% PAID & APPROVED” so the team can celebrate.', correct: false },
+              { text: 'Skip deadlines because everyone remembers what they promised.', correct: false },
+              { text: 'Confirm task owners, exact deadlines, and verify that lecturer fund approval is still PENDING.', correct: true }
+            ],
+            explanation: 'Distinguishing internal team tasks (CONFIRMED) from external authorization (PENDING LECTURER APPROVAL) prevents financial and operational errors.',
+            citation: 'Syllabus Citation: Market Leader Units 4 & 14; EOP Meeting 13 Handout.'
+          }
+        }
+      },
+
+      14: {
+        sub: 'Meeting 14 • Week 15',
+        title: 'The Cross-Border T-Shirt Crisis',
+        refBtnLabel: 'Formulas',
+        outBtnLabel: '5-Box Plan',
+        stagePills: ['1. Time Zones', '2. Probing', '3. Bargaining', '4. Lock-In'],
+        cast: [
+          { name: 'Sinta [Jakarta • WIB]', role: 'Lead Negotiator (UP)', color: '#fb7185' },
+          { name: 'Maya [Jakarta • WIB]', role: 'Creative & Logistics', color: '#fbbf24' },
+          { name: 'Alex [Singapore • UTC+8]', role: 'Account Manager, MerchAsia', color: '#38bdf8' }
+        ],
+        characters: {
+          sinta: { name: 'Sinta [Jakarta • WIB]', role: 'Lead Negotiator • Universitas Pancasila', badgeClass: 'badge-sinta' },
+          maya: { name: 'Maya [Jakarta • WIB]', role: 'Creative & Logistics Coordinator', badgeClass: 'badge-maya' },
+          alex: { name: 'Alex [Singapore • UTC+8]', role: 'Account Manager • MerchAsia', badgeClass: 'badge-alex' }
+        },
+        stages: {
+          1: { title: 'STAGE 1: SMALL TALK & TIME ZONE CONFIRMATION', time: '0:00–1:30', bg: 'bg_zoom_split_morning.webp', bgm: 'bgm_m14_stage1_crossborder.mp3' },
+          2: { title: 'STAGE 2: PROBING AMBIGUITY & DELIVERY DILEMMA', time: '1:30–3:30', bg: 'bg_zoom_split_morning.webp', bgm: 'bgm_m14_stage2_3_negotiation.mp3' },
+          3: { title: 'STAGE 3: CONDITIONAL BARGAINING & AUTHORITY ANCHOR', time: '3:30–6:30', bg: 'bg_zoom_split_morning.webp', bgm: 'bgm_m14_stage2_3_negotiation.mp3' },
+          4: { title: 'STAGE 4: LOCKING IN DECISION & STATUS TRACKING', time: '6:30–8:00', bg: 'bg_zoom_split_midday.webp', bgm: 'bgm_m14_stage4_agreement.mp3' }
+        },
+        script: [
+          {
+            stage: 1, speaker: 'sinta', sprite: 'sinta_wave.webp', voice: 'voice_m14_sinta_01.mp3', sfx: 'wave',
+            direction: "🎙️ Polite rising intonation on question: 'Singapore today? ↗'",
+            tts: 'Good morning, Alex. Thank you for joining our video call. How is the weather in Singapore today?',
+            html: '“Good <span class="tonic-stress">morning</span>, Alex. <span class="pause-slash">/</span> Thank you for joining our <span class="tonic-stress">video call</span>. <span class="pause-slash">/</span> How is the <span class="tonic-stress">weather</span> in Singapore today?”'
+          },
+          {
+            stage: 1, speaker: 'alex', sprite: 'alex_welcome.webp', voice: 'voice_m14_alex_01.mp3', sfx: 'casual',
+            direction: "🎙️ Smooth linking: 'Good_morning', 'in_touch'. Friendly customer service pitch.",
+            tts: 'Good morning, Sinta, Maya. It is sunny and clear here. Thank you for getting in touch. How are things in Jakarta?',
+            html: '“Good <span class="tonic-stress">morning</span>, Sinta, Maya. <span class="pause-slash">/</span> It is <span class="tonic-stress">sunny and clear</span> here. <span class="pause-slash">/</span> Thank you for getting in <span class="tonic-stress">touch</span>. <span class="pause-slash">/</span> How are things in <span class="tonic-stress">Jakarta</span>?”'
+          },
+          {
+            stage: 1, speaker: 'maya', sprite: 'maya_excited.webp', voice: 'voice_m14_maya_01.mp3', sfx: 'excited',
+            direction: "🎙️ Enthusiastic rising pitch on 'excited', downward settling on 'Friday ↘'.",
+            tts: 'Busy, but good! We are really excited about our class farewell gathering this Friday.',
+            html: '“<span class="tonic-stress">Busy</span>, but good! <span class="pause-slash">/</span> We are really <span class="tonic-stress">excited</span> about our class farewell gathering this <span class="tonic-stress">Friday</span>.”'
+          },
+          {
+            stage: 1, speaker: 'sinta', sprite: 'sinta_present.webp', voice: 'voice_m14_sinta_02.mp3', sfx: 'confirm',
+            direction: "🎙️ Set phrase transition: 'Shall we get down to business?'. Crisp time articulation.",
+            tts: 'Shall we get down to business? Before we review the t-shirt order, let us confirm our time difference: it is 10:00 AM here in Jakarta, so it is 11:00 AM for you in Singapore, correct?',
+            html: '“Shall we get <span class="tonic-stress">down to business</span>? <span class="pause-slash">/</span> Before we review the t-shirt order, <span class="pause-slash">/</span> let us confirm our <span class="tonic-stress">time difference</span>: <span class="pause-slash">/</span> it is <span class="tonic-stress">10:00 AM</span> here in Jakarta, <span class="pause-slash">/</span> so it is <span class="tonic-stress">11:00 AM</span> for you in Singapore, <span class="pause-slash">/</span> <span class="tonic-stress">correct</span>?”'
+          },
+          {
+            stage: 1, speaker: 'alex', sprite: 'alex_confirm.webp', voice: 'voice_m14_alex_02.mp3', sfx: 'confirm',
+            direction: "🎙️ Firm, clear confirmation: 'one hour ahead'. Stress on 'forty custom class t-shirts'.",
+            tts: 'That is correct. We are one hour ahead of Jakarta. I have your inquiry here for forty custom class t-shirts.',
+            html: '“That is <span class="tonic-stress">correct</span>. <span class="pause-slash">/</span> We are <span class="tonic-stress">one hour ahead</span> of Jakarta. <span class="pause-slash">/</span> I have your inquiry here for <span class="tonic-stress">forty custom class t-shirts</span>.”'
+          },
+          {
+            stage: 2, speaker: 'sinta', sprite: 'sinta_present.webp', voice: 'voice_m14_sinta_03.mp3', sfx: 'confirm',
+            direction: "🎙️ The Probing Formula: 'Could you clarify what you mean by...'. Emphasize 'earliest confirmed arrival time'.",
+            tts: "In your email yesterday, you wrote: 'Thursday delivery may be difficult; we will try.' Could you clarify what you mean by that? What is your earliest confirmed arrival time in Jakarta?",
+            html: '“In your email yesterday, <span class="pause-slash">/</span> you wrote: ‘Thursday delivery may be difficult; we will try.’ <span class="pause-slash">/</span> Could you <span class="tonic-stress">clarify</span> what you mean by that? <span class="pause-slash">/</span> What is your <span class="tonic-stress">earliest confirmed arrival time</span> in Jakarta?”'
+          },
+          {
+            stage: 2, speaker: 'alex', sprite: 'alex_caution.webp', voice: 'voice_m14_alex_03.mp3', sfx: 'caution',
+            direction: "🎙️ Diplomatic transparency: 'To be transparent'. Stress the bad news: 'Friday at 15:00 WIB'.",
+            tts: 'To be transparent, our screen printing run takes three full days. With standard air freight, the complete batch of forty shirts will only arrive at your campus on Friday at 15:00 WIB (16:00 our time).',
+            html: '“To be <span class="tonic-stress">transparent</span>, <span class="pause-slash">/</span> our screen printing run takes <span class="tonic-stress">three full days</span>. <span class="pause-slash">/</span> With standard air freight, <span class="pause-slash">/</span> the complete batch of forty shirts <span class="pause-slash">/</span> will only arrive at your campus on <span class="tonic-stress">Friday at 15:00 WIB</span> (16:00 our time).”'
+          },
+          {
+            stage: 2, speaker: 'maya', sprite: 'maya_excited.webp', voice: 'voice_m14_maya_02.mp3', sfx: 'caution',
+            direction: "🎙️ The A2 Panic Trap: Emotional objection without a workable counter-offer.",
+            tts: 'Friday at 3:00 PM is impossible! Our farewell gathering starts at 10:00 AM Friday morning! Can you just print them on express rush today?',
+            html: '“Friday at 3:00 PM is <span class="tonic-stress">impossible</span>! <span class="pause-slash">/</span> Our farewell gathering starts at <span class="tonic-stress">10:00 AM</span> Friday morning! <span class="pause-slash">/</span> Can you just print them on <span class="tonic-stress">express rush</span> today?”'
+          },
+          {
+            stage: 2, speaker: 'alex', sprite: 'alex_caution.webp', voice: 'voice_m14_alex_04.mp3', sfx: 'caution',
+            direction: "🎙️ Commercial condition: 'rush surcharge of twenty-five percent'.",
+            tts: 'We can print on rush today, but an express overnight air shipment requires an extra rush surcharge of twenty-five percent.',
+            html: '“We can print on <span class="tonic-stress">rush</span> today, <span class="pause-slash">/</span> but an express overnight air shipment <span class="pause-slash">/</span> requires an extra <span class="tonic-stress">rush surcharge of twenty-five percent</span>.”'
+          },
+          {
+            stage: 3, speaker: 'maya', sprite: 'maya_excited.webp', voice: 'voice_m14_maya_03.mp3', sfx: 'caution',
+            direction: "🎙️ The Unauthorized Commitment Trap: Committing organizational money without approval.",
+            tts: 'Can we just pay the rush fee right now? We cannot show up to the gathering without our shirts!',
+            html: '“Can we just <span class="tonic-stress">pay the rush fee</span> right now? <span class="pause-slash">/</span> We cannot show up to the gathering <span class="tonic-stress">without our shirts</span>!”'
+          },
+          {
+            stage: 3, speaker: 'sinta', sprite: 'sinta_present.webp', voice: 'voice_m14_sinta_04.mp3', sfx: 'caution',
+            direction: "🎙️ The Golden Authority Anchor: 'approval is still PENDING'. Pivot gently to alternative solutions.",
+            tts: 'Hold on, Maya. We cannot authorize an additional fee today because lecturer budget approval is still pending. Alex, what if we explore another option?',
+            html: '“Hold on, Maya. <span class="pause-slash">/</span> We <span class="tonic-stress">cannot authorize</span> an additional fee today <span class="pause-slash">/</span> because lecturer budget approval is still <span class="tonic-stress">pending</span>. <span class="pause-slash">/</span> Alex, what if we explore <span class="tonic-stress">another option</span>?”'
+          },
+          {
+            stage: 3, speaker: 'alex', sprite: 'alex_welcome.webp', voice: 'voice_m14_alex_05.mp3', sfx: 'casual',
+            direction: "🎙️ Active listening: 'What do you propose?' Open floor to collaborative problem-solving.",
+            tts: 'I understand your budget constraints. What do you propose?',
+            html: '“I understand your <span class="tonic-stress">budget constraints</span>. <span class="pause-slash">/</span> What do you <span class="tonic-stress">propose</span>?”'
+          },
+          {
+            stage: 3, speaker: 'sinta', sprite: 'sinta_present.webp', voice: 'voice_m14_sinta_05.mp3', sfx: 'confirm',
+            direction: "🎙️ Formula 2 (Conditional Bargaining): 'We could accept [A] / IF you guarantee [B]'.",
+            tts: 'We could accept a split delivery if you guarantee the first batch arrives before Thursday afternoon. How many shirts could you finish first?',
+            html: '“We <span class="tonic-stress">could accept</span> a split delivery <span class="pause-slash">/</span> <span class="tonic-stress">if you guarantee</span> the first batch arrives before <span class="tonic-stress">Thursday afternoon</span>. <span class="pause-slash">/</span> How many shirts could you finish <span class="tonic-stress">first</span>?”'
+          },
+          {
+            stage: 3, speaker: 'alex', sprite: 'alex_caution.webp', voice: 'voice_m14_alex_06.mp3', sfx: 'confirm',
+            direction: "🎙️ Vendor Concession: 'We would be prepared to...'. Exact quantities: 'twenty shirts' + 'twenty shirts'.",
+            tts: 'We would be prepared to split the order. We can send twenty shirts via regional priority courier to arrive Thursday by 14:00 WIB (15:00 our time). The remaining twenty shirts would arrive Friday morning at 08:30 WIB.',
+            html: '“We would be <span class="tonic-stress">prepared to split</span> the order. <span class="pause-slash">/</span> We can send <span class="tonic-stress">twenty shirts</span> via regional priority courier <span class="pause-slash">/</span> to arrive <span class="tonic-stress">Thursday by 14:00 WIB</span> (15:00 our time). <span class="pause-slash">/</span> The remaining <span class="tonic-stress">twenty shirts</span> would arrive <span class="tonic-stress">Friday morning at 08:30 WIB</span>.”'
+          },
+          {
+            stage: 3, speaker: 'maya', sprite: 'maya_think.webp', voice: 'voice_m14_maya_04.mp3', sfx: 'casual',
+            direction: "🎙️ Direct financial check: 'any extra charge? ↗'.",
+            tts: 'Would there be any extra charge for splitting the courier?',
+            html: '“Would there be <span class="tonic-stress">any extra charge</span> for splitting the courier?”'
+          },
+          {
+            stage: 3, speaker: 'alex', sprite: 'alex_confirm.webp', voice: 'voice_m14_alex_07.mp3', sfx: 'excited',
+            direction: "🎙️ Reciprocal Condition: 'If your team sends... today / we can absorb...'. Clean win-win compromise.",
+            tts: 'No. If your team sends the finalized vector logo by 13:00 WIB today, we can absorb the split courier cost at your standard quoted price.',
+            html: '“<span class="tonic-stress">No</span>. <span class="pause-slash">/</span> <span class="tonic-stress">If your team sends</span> the finalized vector logo by <span class="tonic-stress">13:00 WIB today</span>, <span class="pause-slash">/</span> we can <span class="tonic-stress">absorb</span> the split courier cost <span class="pause-slash">/</span> at your <span class="tonic-stress">standard quoted price</span>.”'
+          },
+          {
+            stage: 4, speaker: 'sinta', sprite: 'sinta_agree.webp', voice: 'voice_m14_sinta_06.mp3', sfx: 'excited',
+            direction: "🎙️ Structured Read-back: Itemize points clearly. Falling tone on final item indicates completion.",
+            tts: 'That sounds workable! Let me read back our agreement: Maya uploads the finalized logo files today by 13:00 WIB. Alex ships Batch 1 of twenty shirts to arrive Thursday by 14:00 WIB. Batch 2 of twenty shirts arrives Friday by 08:30 WIB. Price remains at the standard quote with zero rush fees.',
+            html: '“That sounds <span class="tonic-stress">workable</span>! <span class="pause-slash">/</span> Let me <span class="tonic-stress">read back</span> our agreement: <span class="pause-slash">/</span> <span class="tonic-stress">Maya</span> uploads the finalized logo files today by <span class="tonic-stress">13:00 WIB</span>. <span class="pause-slash">/</span> <span class="tonic-stress">Alex</span> ships Batch 1 of twenty shirts to arrive <span class="tonic-stress">Thursday by 14:00 WIB</span>. <span class="pause-slash">/</span> Batch 2 of twenty shirts arrives <span class="tonic-stress">Friday by 08:30 WIB</span>. <span class="pause-slash">/</span> Price remains at the <span class="tonic-stress">standard quote</span> with <span class="tonic-stress">zero rush fees</span>.”'
+          },
+          {
+            stage: 4, speaker: 'alex', sprite: 'alex_confirm.webp', voice: 'voice_m14_alex_08.mp3', sfx: 'confirm',
+            direction: "🎙️ Formal confirmation: 'That summarizes our terms exactly'.",
+            tts: 'That summarizes our terms exactly. Please confirm the delivery address and contact person in writing.',
+            html: '“That <span class="tonic-stress">summarizes our terms exactly</span>. <span class="pause-slash">/</span> Please confirm the <span class="tonic-stress">delivery address</span> and contact person <span class="tonic-stress">in writing</span>.”'
+          },
+          {
+            stage: 4, speaker: 'sinta', sprite: 'sinta_agree.webp', voice: 'voice_m14_sinta_07.mp3', sfx: 'confirm',
+            direction: "🎙️ Truth Integrity Statement: Explicitly stating that payment is contingent on upcoming approval.",
+            tts: 'I will email the confirmed delivery address right after this call. And to maintain our protocol: our class fund budget approval remains pending with the course lecturer until Wednesday noon, so payment will be released immediately upon that approval.',
+            html: '“I will email the confirmed delivery address <span class="tonic-stress">right after this call</span>. <span class="pause-slash">/</span> And to maintain our protocol: <span class="pause-slash">/</span> our class fund budget approval remains <span class="tonic-stress">pending</span> with the course lecturer until <span class="tonic-stress">Wednesday noon</span>, <span class="pause-slash">/</span> so payment will be released <span class="tonic-stress">immediately upon that approval</span>.”'
+          },
+          {
+            stage: 4, speaker: 'alex', sprite: 'alex_welcome.webp', voice: 'voice_m14_alex_09.mp3', sfx: 'wave',
+            direction: "🎙️ Professional closing: 'We will hold the production slot'. Mutual respect established.",
+            tts: 'Understood. We will hold the production slot until Wednesday noon. Thank you for finding a workable solution, Sinta and Maya.',
+            html: '“<span class="tonic-stress">Understood</span>. <span class="pause-slash">/</span> We will <span class="tonic-stress">hold the production slot</span> until Wednesday noon. <span class="pause-slash">/</span> Thank you for finding a <span class="tonic-stress">workable solution</span>, Sinta and Maya.”'
+          }
+        ],
+        quizzes: {
+          1: {
+            trap: 'Time zone ambiguity: assuming Jakarta (WIB / UTC+7) and Singapore (SGT / UTC+8) share the same clock.',
+            question: 'When it is 10:00 AM in Jakarta (WIB), what time is it for Alex in Singapore (UTC+8), and how do you confirm it?',
+            options: [
+              { text: '“It is 09:00 AM in Singapore because Jakarta is one hour ahead, right?”', correct: false },
+              { text: '“It is 10:00 AM here in Jakarta, so it is 11:00 AM for you in Singapore, correct?”', correct: true },
+              { text: '“Let us skip the time difference and just say afternoon.”', correct: false }
+            ],
+            explanation: 'Singapore (SGT / UTC+8) is 1 hour ahead of Jakarta (WIB / UTC+7). Explicitly synchronizing both clocks prevents 1-hour deadline misses.',
+            citation: 'EOP 2026 Meeting 14 • Time Zone Discipline Matrix (WIB vs. UTC+8).'
+          },
+          2: {
+            trap: 'Accepting vague vendor promises (“Thursday delivery may be difficult; we will try”) OR panicking emotionally.',
+            question: 'Alex wrote: “Thursday delivery may be difficult; we will try.” Which probing formula surfaces the exact deadline risk?',
+            options: [
+              { text: '“Okay, “we will try” sounds good! We will wait for Thursday.”', correct: false },
+              { text: '“Why are you so slow? You are ruining our Friday party!”', correct: false },
+              { text: '“Could you clarify what you mean by that? What is your earliest confirmed arrival time in Jakarta?”', correct: true }
+            ],
+            explanation: 'Using Formula 1 (“Could you clarify what you mean by [X]? What is your earliest confirmed arrival time in Jakarta?”) uncovers the Friday 15:00 WIB trap.',
+            citation: 'EOP 2026 Meeting 14 • Universal Spoken Formula #1 (Probing Ambiguity).'
+          },
+          3: {
+            trap: 'The Unauthorized Commitment Trap: agreeing to pay a 25% rush surcharge without lecturer budget approval.',
+            question: 'How does Sinta protect the team’s budget authority while proposing a win-win compromise?',
+            options: [
+              { text: '“We cannot authorize an additional fee today because lecturer budget approval is still pending. We could accept a split delivery if you guarantee Batch 1 arrives before Thursday afternoon.”', correct: true },
+              { text: '“Transfer the 25% rush fee from our personal savings right now and ask the lecturer later.”', correct: false },
+              { text: '“Cancel the entire order immediately because we cannot afford rush shipping.”', correct: false }
+            ],
+            explanation: 'Combining Formula 3 (Authority Anchor: “approval is still pending”) with Formula 2 (“We could accept [A] if you guarantee [B]”) unlocks free split shipping.',
+            citation: 'EOP 2026 Meeting 14 • Universal Spoken Formulas #2 & #3.'
+          },
+          4: {
+            trap: 'False Authority Hallucination: recording payment as “PAID / APPROVED” or dropping WIB/SGT time zone tags in AI notes.',
+            question: 'During the final read-back and status tracking, what must be explicitly documented regarding payment?',
+            options: [
+              { text: 'Mark Class Fund Disbursement as “100% PAID” so Alex starts printing immediately.', correct: false },
+              { text: 'State that class fund budget approval remains PENDING with the course lecturer until Wednesday noon, with payment released upon approval.', correct: true },
+              { text: 'Omit time zones (WIB/SGT) from the written summary so it looks shorter.', correct: false }
+            ],
+            explanation: 'Truth-grounded status tracking keeps Class Fund Disbursement explicitly flagged as PENDING LECTURER APPROVAL (Wed 12:00) while locking in the production slot.',
+            citation: 'EOP 2026 Meeting 14 • 5-Box Collaborative Solution Plan & UNESCO AI Audit.'
+          }
+        }
+      }
+    };
+
+    const M13_SURVIVAL_PHRASES = [
+      { situation: 'When audio lags or drops in a hybrid call', phrase: '“I am sorry, / the audio cut out for a second. / Could you repeat the deadline?”', speak: 'I am sorry, the audio cut out for a second. Could you repeat the deadline?' },
+      { situation: 'When two speakers talk at the same time', phrase: '“Please go ahead, Maya. / I will speak after you.”', speak: 'Please go ahead, Maya. I will speak after you.' },
+      { situation: 'When someone is silent or hesitant', phrase: '“Maya, / would you like to share your view now, / or put your idea in the chat?”', speak: 'Maya, would you like to share your view now, or put your idea in the chat?' },
+      { situation: 'When you need a moment to verify numbers', phrase: '“Could I have a moment / to check the numbers, please?”', speak: 'Could I have a moment to check the numbers, please?' }
+    ];
+
+    const M14_UNIVERSAL_FORMULAS = [
+      { goal: '1. Probing Ambiguity & Checking Intent', phrase: '“Could you clarify what you mean by [X]? / What is your earliest confirmed arrival time in WIB?”', anchor: 'Polite rising intonation on terminal: "...in WIB? ↗". Stress on clarify & confirmed.', speak: 'Could you clarify what you mean by that? What is your earliest confirmed arrival time in WIB?' },
+      { goal: '2. Conditional Bargaining & Concession', phrase: '“We could accept [Option A] / if you can guarantee [Requirement B].”', anchor: 'Contrastive stress: "We COULD accept... IF you can...". Pause at slash mark.', speak: 'We could accept a split delivery if you can guarantee the first batch arrives before Thursday afternoon.' },
+      { goal: '3. Enforcing Truth & Authority Limits', phrase: '“I cannot authorize [Cost / Payment] today / because lecturer budget approval is still pending.”', anchor: 'Firm, respectful falling tone on "pending ↘". Crisp vowel in pending.', speak: 'I cannot authorize an additional fee today because lecturer budget approval is still pending.' }
+    ];
+
+    /* ==========================================================================
+       3. UNIFIED STATE & 2-MODE ORIENTATION CONTROLLER
+       ========================================================================== */
+    const state = {
+      chapter: 13,
+      index: 0,
+      lastSpeaker: null,
+      scores: { 13: 0, 14: 0 },
+      completedQuizzes: { 13: new Set(), 14: new Set() },
+      pendingNextStage: null,
+      autoPlay: false,
+      autoTimer: null,
+      audioOn: true,
+      currentBgmName: null,
+      chromaSensitivity: 125,
+      manualSpriteOffset: null,
+      layoutMode: 'portrait',
+      manualLayoutOverride: false,
+      uploadedSprites: {},
+      rawSpriteImages: {},
+      uploadedBg: {},
+      uploadedBgm: {},
+      uploadedVoices: {}
+    };
+
+    function applyLayoutMode(mode) {
+      state.layoutMode = mode;
+      document.body.classList.toggle('mode-landscape', mode === 'landscape');
+      document.body.classList.toggle('mode-portrait', mode !== 'landscape');
+
+      const icon = document.getElementById('viewModeIcon');
+      const label = document.getElementById('viewModeLabel');
+      const titleToggleLabel = document.getElementById('titleModeToggleLabel');
+
+      if (mode === 'landscape') {
+        if (icon) icon.textContent = '📱';
+        if (label) label.textContent = 'Portrait';
+        if (titleToggleLabel) titleToggleLabel.textContent = '📱 Switch to Portrait';
+      } else {
+        if (icon) icon.textContent = '↔';
+        if (label) label.textContent = 'Landscape';
+        if (titleToggleLabel) titleToggleLabel.textContent = '↔ Switch to Landscape';
+      }
+
+      const outer = document.getElementById('characterOuterPosition');
+      if (outer && state.manualSpriteOffset === null) {
+        outer.style.bottom = mode === 'landscape' ? '-24dvh' : '-16dvh';
+      }
+    }
+
+    function toggleLayoutMode() {
+      playTapSfx();
+      state.manualLayoutOverride = true;
+      const nextMode = state.layoutMode === 'portrait' ? 'landscape' : 'portrait';
+      applyLayoutMode(nextMode);
+      showToast(nextMode === 'landscape' ? 'Landscape View enabled' : 'Portrait View enabled');
+    }
+
+    function autoDetectViewportMode() {
+      if (state.manualLayoutOverride) return;
+      const isLandscape = window.innerWidth > window.innerHeight && window.innerWidth >= 560;
+      applyLayoutMode(isLandscape ? 'landscape' : 'portrait');
+    }
+
+    window.addEventListener('resize', autoDetectViewportMode);
+    window.addEventListener('orientationchange', () => setTimeout(autoDetectViewportMode, 120));
+
+    /* ==========================================================================
+       4. WEB AUDIO API SFX & PROCEDURAL LO-FI AMBIENT BGM
+       ========================================================================== */
+    let audioCtx = null;
+    let ambientBgmTimer = null;
+    const mp3Audio = new Audio();
+    mp3Audio.loop = true;
+    mp3Audio.volume = 0.25;
+
+    const voiceAudio = new Audio();
+    voiceAudio.volume = 0.95;
+
+    function setSpeakingVisual(active) {
+      const stage = document.getElementById('vnStage');
+      if (stage) stage.classList.toggle('is-speaking', active);
+    }
+
+    voiceAudio.addEventListener('play', () => setSpeakingVisual(true));
+    voiceAudio.addEventListener('ended', () => setSpeakingVisual(false));
+    voiceAudio.addEventListener('pause', () => setSpeakingVisual(false));
+    voiceAudio.addEventListener('error', () => setSpeakingVisual(false));
+
+    function stopCurrentVoice() {
+      try { voiceAudio.pause(); voiceAudio.currentTime = 0; } catch (e) {}
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      setSpeakingVisual(false);
+    }
+
+    function unlockAudioContext() {
+      if (!state.audioOn) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) {}
+      return audioCtx;
+    }
+
+    function playTapSfx() {
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.05);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } catch (e) {}
+    }
+
+    function playSpeakerWhoosh() {
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(185, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.04, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (e) {}
+    }
+
+    function playEmotionChime(type) {
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const chords = {
+          wave: [523.25, 659.25],
+          excited: [587.33, 739.99, 880.0],
+          caution: [440.0, 392.0],
+          confirm: [523.25, 783.99],
+          casual: [493.88]
+        };
+        const notes = chords[type] || chords.casual;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === 'caution' ? 'triangle' : 'sine';
+          const t0 = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.048, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    function playQuizTone(isCorrect) {
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = isCorrect ? [523.25, 659.25, 783.99, 1046.5] : [246.94, 210.0];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isCorrect ? 'triangle' : 'sawtooth';
+          const t0 = now + idx * 0.085;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(isCorrect ? 0.06 : 0.032, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function stopProceduralBgm() {
+      if (ambientBgmTimer) {
+        clearInterval(ambientBgmTimer);
+        ambientBgmTimer = null;
+      }
+    }
+
+    function startProceduralBgm(stageNum) {
+      stopProceduralBgm();
+      if (!state.audioOn) return;
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+
+      const progressions = {
+        1: [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0]],
+        2: [[293.66, 349.23, 440.0, 523.25], [246.94, 293.66, 392.0, 493.88]],
+        3: [[293.66, 349.23, 440.0, 523.25], [261.63, 329.63, 392.0, 493.88]],
+        4: [[349.23, 440.0, 523.25, 659.25], [261.63, 329.63, 392.0, 493.88]]
+      };
+      const prog = progressions[stageNum] || progressions[1];
+      let step = 0;
+
+      const playSoftChord = () => {
+        if (!state.audioOn) return;
+        const activeCtx = unlockAudioContext();
+        if (!activeCtx) return;
+        try {
+          const now = activeCtx.currentTime;
+          const chord = prog[step % prog.length];
+          step++;
+          chord.forEach((freq) => {
+            const osc = activeCtx.createOscillator();
+            const gain = activeCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0005, now);
+            gain.gain.linearRampToValueAtTime(0.014, now + 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + 2.4);
+            osc.connect(gain);
+            gain.connect(activeCtx.destination);
+            osc.start(now);
+            osc.stop(now + 2.45);
+          });
+        } catch (e) {}
+      };
+
+      playSoftChord();
+      ambientBgmTimer = setInterval(playSoftChord, 2600);
+    }
+
+    function syncStageBgm(bgmFilename, stageNum) {
+      if (!state.audioOn) {
+        mp3Audio.pause();
+        stopProceduralBgm();
+        return;
+      }
+      if (state.currentBgmName === bgmFilename) return;
+      state.currentBgmName = bgmFilename;
+
+      const uploadedUrl = state.uploadedBgm[bgmFilename];
+      if (uploadedUrl) {
+        stopProceduralBgm();
+        mp3Audio.src = uploadedUrl;
+        mp3Audio.play().catch(() => startProceduralBgm(stageNum));
+      } else {
+        mp3Audio.pause();
+        startProceduralBgm(stageNum);
+      }
+    }
+
+    function toggleAudio() {
+      state.audioOn = !state.audioOn;
+      document.getElementById('audioIcon').textContent = state.audioOn ? '🔊' : '🔇';
+      document.getElementById('audioText').textContent = state.audioOn ? 'Sound' : 'Muted';
+
+      if (state.audioOn) {
+        unlockAudioContext();
+        playTapSfx();
+        const chap = CHAPTERS[state.chapter];
+        const line = chap.script[state.index];
+        state.currentBgmName = null;
+        syncStageBgm(chap.stages[line.stage].bgm, line.stage);
+      } else {
+        mp3Audio.pause();
+        stopCurrentVoice();
+        stopProceduralBgm();
+      }
+    }
+
+    /* ==========================================================================
+       5. SAME-FOLDER ASSET AUTO-DETECTION & #00FF00 CHROMA-KEY ENGINE
+       ========================================================================== */
+    function keyOutGreenScreen(imgEl, sensitivity) {
+      try {
+        const maxDim = 1024;
+        let w = imgEl.naturalWidth || imgEl.width || 512;
+        let h = imgEl.naturalHeight || imgEl.height || 512;
+        if (w > maxDim || h > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(imgEl, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const thresh = Number(sensitivity) || 125;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          const maxRB = Math.max(r, b);
+          const greenExcess = g - maxRB;
+
+          if (g > 90 && greenExcess > thresh * 0.48) {
+            data[i + 3] = 0;
+          } else if (g > 70 && greenExcess > thresh * 0.24) {
+            const alphaFactor = Math.min(1, Math.max(0, 1 - (greenExcess - thresh * 0.24) / (thresh * 0.24)));
+            data[i + 3] = Math.round(data[i + 3] * alphaFactor);
+            if (data[i + 1] > maxRB) {
+              data[i + 1] = maxRB;
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        return canvas.toDataURL('image/png');
+      } catch (err) {
+        return imgEl.src;
+      }
+    }
+
+    function probeImagePaths(paths, onSuccess) {
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= paths.length) return;
+        const candidatePath = paths[idx++];
+        const img = new Image();
+        img.onload = () => onSuccess(img, candidatePath);
+        img.onerror = tryNext;
+        img.src = candidatePath;
+      };
+      tryNext();
+    }
+
+    function probeAudioPaths(paths, onSuccess) {
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= paths.length) return;
+        const candidatePath = paths[idx++];
+        const probe = new Audio();
+        probe.preload = 'metadata';
+        probe.addEventListener('loadedmetadata', () => onSuccess(candidatePath), { once: true });
+        probe.addEventListener('error', tryNext, { once: true });
+        probe.src = candidatePath;
+      };
+      tryNext();
+    }
+
+    function autoDetectLocalAssets() {
+      // Checks same-folder root first (name), then assets/ subfolder as fallback
+      ASSET_MANIFEST.sprites.forEach((name) => {
+        probeImagePaths([name, `assets/${name}`], (img) => {
+          if (state.uploadedSprites[name]) return;
+          state.rawSpriteImages[name] = img;
+          state.uploadedSprites[name] = keyOutGreenScreen(img, state.chromaSensitivity);
+          refreshAssetChecklist();
+          const currentLine = CHAPTERS[state.chapter].script[state.index];
+          if (currentLine && currentLine.sprite === name) renderScene(false);
+        });
+      });
+
+      ASSET_MANIFEST.bg.forEach((name) => {
+        probeImagePaths([name, `assets/${name}`], (img, resolvedPath) => {
+          if (state.uploadedBg[name]) return;
+          state.uploadedBg[name] = resolvedPath;
+          refreshAssetChecklist();
+          const chap = CHAPTERS[state.chapter];
+          const currentLine = chap.script[state.index];
+          if (currentLine && chap.stages[currentLine.stage].bg === name) renderScene(false);
+        });
+      });
+
+      ASSET_MANIFEST.bgm.forEach((name) => {
+        probeAudioPaths([name, `assets/${name}`], (resolvedPath) => {
+          if (state.uploadedBgm[name]) return;
+          state.uploadedBgm[name] = resolvedPath;
+          refreshAssetChecklist();
+          const chap = CHAPTERS[state.chapter];
+          const currentLine = chap.script[state.index];
+          if (currentLine && chap.stages[currentLine.stage].bgm === name) {
+            state.currentBgmName = null;
+            syncStageBgm(name, currentLine.stage);
+          }
+        });
+      });
+
+      ASSET_MANIFEST.voices.forEach((name) => {
+        probeAudioPaths([name, `assets/${name}`], (resolvedPath) => {
+          if (state.uploadedVoices[name]) return;
+          state.uploadedVoices[name] = resolvedPath;
+          refreshAssetChecklist();
+        });
+      });
+    }
+
+    function handleAssetUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      let matched = 0;
+
+      files.forEach((file) => {
+        const cleanName = file.name.trim().toLowerCase();
+
+        if (ASSET_MANIFEST.sprites.includes(cleanName)) {
+          matched++;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              state.rawSpriteImages[cleanName] = img;
+              state.uploadedSprites[cleanName] = keyOutGreenScreen(img, state.chromaSensitivity);
+              refreshAssetChecklist();
+              renderScene(false);
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else if (ASSET_MANIFEST.bg.includes(cleanName)) {
+          matched++;
+          state.uploadedBg[cleanName] = URL.createObjectURL(file);
+          refreshAssetChecklist();
+          renderScene(false);
+        } else if (ASSET_MANIFEST.bgm.includes(cleanName)) {
+          matched++;
+          state.uploadedBgm[cleanName] = URL.createObjectURL(file);
+          refreshAssetChecklist();
+          const chap = CHAPTERS[state.chapter];
+          const line = chap.script[state.index];
+          state.currentBgmName = null;
+          syncStageBgm(chap.stages[line.stage].bgm, line.stage);
+        } else if (ASSET_MANIFEST.voices.includes(cleanName)) {
+          matched++;
+          state.uploadedVoices[cleanName] = URL.createObjectURL(file);
+          refreshAssetChecklist();
+        }
+      });
+
+      showToast(matched > 0 ? `Loaded ${matched} matching asset(s)!` : 'No matching filenames found. Check the checklist below.');
+    }
+
+    function updateSpriteVerticalOffset(val) {
+      state.manualSpriteOffset = Number(val);
+      document.getElementById('spriteOffsetVal').textContent = `${val}dvh`;
+      const outer = document.getElementById('characterOuterPosition');
+      if (outer) outer.style.bottom = `${val}dvh`;
+    }
+
+    function updateChromaSensitivity(val) {
+      state.chromaSensitivity = Number(val);
+      document.getElementById('chromaThresholdVal').textContent = val;
+      Object.keys(state.rawSpriteImages).forEach((name) => {
+        state.uploadedSprites[name] = keyOutGreenScreen(state.rawSpriteImages[name], state.chromaSensitivity);
+      });
+      renderScene(false);
+    }
+
+    function refreshAssetChecklist() {
+      const all = [
+        ...ASSET_MANIFEST.sprites.map((n) => ({ name: n, ok: Boolean(state.uploadedSprites[n]), fallback: 'SVG' })),
+        ...ASSET_MANIFEST.bg.map((n) => ({ name: n, ok: Boolean(state.uploadedBg[n]), fallback: 'SVG' })),
+        ...ASSET_MANIFEST.bgm.map((n) => ({ name: n, ok: Boolean(state.uploadedBgm[n]), fallback: 'Synth' })),
+        ...ASSET_MANIFEST.voices.map((n) => ({ name: n, ok: Boolean(state.uploadedVoices[n]), fallback: 'TTS' }))
+      ];
+      const count = all.filter((x) => x.ok).length;
+      document.getElementById('loadedAssetCount').textContent = count;
+      const titleBadge = document.getElementById('titleAssetBadge');
+      if (titleBadge) titleBadge.textContent = count;
+      document.getElementById('assetChecklistHost').innerHTML = all.map((item) => `
+        <div class="asset-chip ${item.ok ? 'loaded' : ''}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}</span>
+          <span>${item.ok ? '✓' : item.fallback}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       6. BUILT-IN HIGH-DETAIL VECTOR BACKGROUNDS & CHARACTERS (ZERO-ASSET FALLBACK)
+       ========================================================================== */
+    function buildBackgroundSvg(bgName) {
+      if (bgName.includes('zoom_split')) {
+        const isMidday = bgName.includes('midday');
+        const accentGlow = isMidday ? '#10b981' : '#38bdf8';
+        return `
+          <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="jktWall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef3c7"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+              <linearGradient id="sgpWall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+              <linearGradient id="woodDesk" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#92400e"/>
+                <stop offset="100%" stop-color="#78350f"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="596" height="800" fill="url(#jktWall)"/>
+            <rect x="40" y="65" width="510" height="410" rx="12" fill="#bae6fd" stroke="#334155" stroke-width="8"/>
+            <circle cx="150" cy="360" r="105" fill="#22c55e" opacity="0.9"/>
+            <circle cx="290" cy="380" r="95" fill="#16a34a" opacity="0.92"/>
+            <circle cx="445" cy="365" r="85" fill="#15803d" opacity="0.88"/>
+            <rect x="40" y="410" width="510" height="65" fill="#166534"/>
+            <line x1="295" y1="65" x2="295" y2="475" stroke="#334155" stroke-width="6"/>
+            <polygon points="30,540 570,540 596,800 0,800" fill="url(#woodDesk)" stroke="#451a03" stroke-width="4"/>
+            <rect x="48" y="82" width="175" height="32" rx="8" fill="#0f172a" opacity="0.82"/>
+            <text x="135" y="103" fill="#fde68a" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">JAKARTA • WIB (UTC+7)</text>
+
+            <rect x="604" y="0" width="596" height="800" fill="url(#sgpWall)"/>
+            <rect x="645" y="65" width="510" height="410" rx="12" fill="#7dd3fc" stroke="#1e293b" stroke-width="8"/>
+            <rect x="690" y="190" width="65" height="285" fill="#38bdf8" opacity="0.65"/>
+            <rect x="780" y="140" width="80" height="335" fill="#0284c7" opacity="0.6"/>
+            <rect x="1010" y="170" width="75" height="305" fill="#0369a1" opacity="0.55"/>
+            <line x1="875" y1="230" x2="1125" y2="230" stroke="#1e293b" stroke-width="6"/>
+            <line x1="890" y1="230" x2="890" y2="475" stroke="#1e293b" stroke-width="6"/>
+            <line x1="1110" y1="230" x2="1110" y2="475" stroke="#1e293b" stroke-width="6"/>
+            <path d="M915 250 L945 240 L975 250 L982 275 L968 280 L968 335 L922 335 L922 280 L908 275 Z" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+            <path d="M985 250 L1015 240 L1045 250 L1052 275 L1038 280 L1038 335 L992 335 L992 280 L978 275 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M1050 250 L1080 240 L1105 250 L1110 275 L1098 280 L1098 335 L1058 335 L1058 280 L1045 275 Z" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/>
+            <polygon points="625,540 1165,540 1200,800 604,800" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+            <rect x="965" y="82" width="180" height="32" rx="8" fill="#0f172a" opacity="0.82"/>
+            <text x="1055" y="103" fill="#7dd3fc" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">SINGAPORE • SGT (UTC+8)</text>
+
+            <rect x="595" y="0" width="10" height="800" fill="#090d16"/>
+            <line x1="600" y1="0" x2="600" y2="800" stroke="${accentGlow}" stroke-width="3" opacity="0.85"/>
+          </svg>
+        `;
+      }
+
+      const isMidday = bgName.includes('midday');
+      const isEntrance = bgName.includes('entrance');
+      const skyTop = isMidday ? '#60a5fa' : '#93c5fd';
+      const skyBottom = isMidday ? '#e0f2fe' : '#fef3c7';
+      const sunBeamOpacity = isMidday ? '0.18' : '0.28';
+
+      return `
+        <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${skyTop}"/>
+              <stop offset="100%" stop-color="${skyBottom}"/>
+            </linearGradient>
+            <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+            <linearGradient id="woodG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#92400e"/>
+              <stop offset="50%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="800" fill="url(#wallG)"/>
+          <rect x="70" y="55" width="1060" height="445" rx="14" fill="url(#skyG)" stroke="#334155" stroke-width="10"/>
+          <circle cx="220" cy="365" r="115" fill="#22c55e" opacity="0.88"/>
+          <circle cx="345" cy="385" r="95" fill="#16a34a" opacity="0.92"/>
+          <circle cx="840" cy="360" r="125" fill="#22c55e" opacity="0.88"/>
+          <circle cx="995" cy="390" r="95" fill="#15803d" opacity="0.92"/>
+          <rect x="70" y="425" width="1060" height="75" fill="#166534" opacity="0.85"/>
+          <line x1="335" y1="55" x2="335" y2="500" stroke="#334155" stroke-width="8"/>
+          <line x1="600" y1="55" x2="600" y2="500" stroke="#334155" stroke-width="8"/>
+          <line x1="865" y1="55" x2="865" y2="500" stroke="#334155" stroke-width="8"/>
+          <line x1="70" y1="275" x2="1130" y2="275" stroke="#334155" stroke-width="6"/>
+          <rect x="0" y="0" width="1200" height="42" fill="#334155"/>
+          <line x1="280" y1="42" x2="280" y2="115" stroke="#1e293b" stroke-width="4"/>
+          <path d="M235 115 Q280 82 325 115 Z" fill="#0f766e"/>
+          <line x1="920" y1="42" x2="920" y2="115" stroke="#1e293b" stroke-width="4"/>
+          <path d="M875 115 Q920 82 965 115 Z" fill="#0f766e"/>
+          <polygon points="140,60 440,60 660,560 220,560" fill="#fef08a" opacity="${sunBeamOpacity}"/>
+          <polygon points="640,60 940,60 1120,560 720,560" fill="#fef08a" opacity="${sunBeamOpacity}"/>
+          ${isEntrance ? `
+            <rect x="40" y="510" width="1120" height="290" fill="#cbd5e1"/>
+            <rect x="920" y="140" width="190" height="150" rx="8" fill="#fef3c7" stroke="#78350f" stroke-width="6"/>
+            <rect x="940" y="160" width="65" height="45" fill="#bae6fd"/>
+            <rect x="1020" y="165" width="70" height="50" fill="#fecdd3"/>
+            <rect x="945" y="220" width="140" height="50" fill="#bbf7d0"/>
+          ` : `
+            <polygon points="110,535 1090,535 1185,800 15,800" fill="url(#woodG)" stroke="#451a03" stroke-width="5"/>
+            <polygon points="210,555 340,555 355,610 195,610" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+            <rect x="195" y="610" width="160" height="10" rx="4" fill="#94a3b8"/>
+            <rect x="855" y="545" width="38" height="56" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+            <rect x="858" y="562" width="32" height="35" fill="#78350f"/>
+            <line x1="876" y1="522" x2="872" y2="590" stroke="#10b981" stroke-width="4"/>
+          `}
+        </svg>
+      `;
+    }
+
+    function buildCharacterSvg(speakerKey, spriteName) {
+      const configs = {
+        adit: { hair: '#1e293b', skin: '#f1c29b', top: '#f8fafc', outer: '#1e3a8a', pants: '#1e293b', lanyard: true, glasses: false, ponytail: false, wavy: false, headset: false, prop: 'tablet' },
+        sinta: { hair: '#292524', skin: '#f5cbb0', top: '#fbcfe8', outer: '#fef3c7', pants: '#1e293b', lanyard: true, glasses: false, ponytail: true, wavy: false, headset: false, prop: 'planner' },
+        maya: { hair: '#3f2e3e', skin: '#f3c6a5', top: '#fb923c', outer: '#f97316', pants: '#334155', lanyard: false, glasses: true, ponytail: false, wavy: true, headset: false, prop: 'none' },
+        rafi: { hair: '#1f2937', skin: '#eab996', top: '#1e293b', outer: '#64748b', pants: '#1f2937', lanyard: false, glasses: true, ponytail: false, wavy: false, headset: false, prop: spriteName.includes('casual') ? 'coffee' : 'phone' },
+        alex: { hair: '#1e293b', skin: '#f2c9a5', top: '#f8fafc', outer: '#1e3a8a', pants: '#0f172a', lanyard: false, glasses: false, ponytail: false, wavy: false, headset: true, prop: spriteName.includes('caution') || spriteName.includes('confirm') ? 'swatch' : 'none' }
+      };
+
+      const c = configs[speakerKey] || configs.adit;
+      const isWave = spriteName.includes('wave') || spriteName.includes('invite') || spriteName.includes('clarify') || spriteName.includes('welcome');
+      const isExcited = spriteName.includes('excited') || spriteName.includes('present');
+      const isCaution = spriteName.includes('caution') || spriteName.includes('think');
+
+      return `
+        <svg viewBox="0 0 360 760" xmlns="http://www.w3.org/2000/svg">
+          ${c.ponytail ? `<path d="M215 95 Q275 110 262 215 Q245 190 222 140 Z" fill="${c.hair}" stroke="#0f172a" stroke-width="3"/>` : ''}
+          ${c.wavy ? `<path d="M115 110 Q95 210 112 275 L248 275 Q265 210 245 110 Z" fill="${c.hair}" stroke="#0f172a" stroke-width="3"/>` : ''}
+          <path d="M136 445 L132 705 L168 705 L178 485 L182 485 L192 705 L228 705 L224 445 Z" fill="${c.pants}" stroke="#0f172a" stroke-width="3.5"/>
+          <path d="M124 705 L170 705 L172 732 L116 732 Q116 712 124 705 Z" fill="#0f172a"/>
+          <path d="M190 705 L236 705 Q244 712 244 732 L188 732 Z" fill="#0f172a"/>
+          <path d="M122 225 Q180 212 238 225 L248 450 L112 450 Z" fill="${c.outer}" stroke="#0f172a" stroke-width="3.5"/>
+          <path d="M152 222 L180 295 L208 222 Z" fill="${c.top}" stroke="#0f172a" stroke-width="2.5"/>
+          ${c.lanyard ? `<path d="M156 222 L180 315 L204 222" fill="none" stroke="#38bdf8" stroke-width="5"/><rect x="168" y="312" width="24" height="32" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>` : ''}
+          ${isWave || isExcited ? `<path d="M122 232 L78 175 L96 160 L134 218 Z" fill="${c.outer}" stroke="#0f172a" stroke-width="3.5"/><circle cx="84" cy="162" r="14" fill="${c.skin}" stroke="#0f172a" stroke-width="3"/>` : `<path d="M122 232 L102 355 L124 360 L138 255 Z" fill="${c.outer}" stroke="#0f172a" stroke-width="3.5"/><circle cx="113" cy="364" r="13" fill="${c.skin}" stroke="#0f172a" stroke-width="3"/>`}
+          ${isCaution || isExcited ? `<path d="M238 232 L282 182 L265 166 L226 218 Z" fill="${c.outer}" stroke="#0f172a" stroke-width="3.5"/><circle cx="276" cy="168" r="14" fill="${c.skin}" stroke="#0f172a" stroke-width="3"/>` : `<path d="M238 232 L256 345 L234 352 L222 255 Z" fill="${c.outer}" stroke="#0f172a" stroke-width="3.5"/><circle cx="244" cy="356" r="13" fill="${c.skin}" stroke="#0f172a" stroke-width="3"/>`}
+          ${c.prop === 'tablet' ? `<rect x="148" y="295" width="76" height="56" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><line x1="162" y1="312" x2="208" y2="312" stroke="#94a3b8" stroke-width="3"/><line x1="162" y1="326" x2="196" y2="326" stroke="#fbbf24" stroke-width="3"/>` : ''}
+          ${c.prop === 'planner' ? `<rect x="145" y="292" width="72" height="58" rx="6" fill="#fb7185" stroke="#0f172a" stroke-width="3"/><rect x="153" y="300" width="56" height="42" rx="3" fill="#fff1f2"/>` : ''}
+          ${c.prop === 'swatch' ? `<rect x="150" y="298" width="68" height="50" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><rect x="158" y="306" width="16" height="34" fill="#1e3a8a"/><rect x="176" y="306" width="16" height="34" fill="#fbbf24"/><rect x="194" y="306" width="16" height="34" fill="#10b981"/>` : ''}
+          ${c.prop === 'phone' ? `<rect x="228" y="325" width="26" height="44" rx="5" fill="#0f172a" stroke="#34d399" stroke-width="2.5"/>` : ''}
+          ${c.prop === 'coffee' ? `<rect x="230" y="316" width="28" height="42" rx="5" fill="#fef3c7" stroke="#0f172a" stroke-width="2.5"/><rect x="233" y="328" width="22" height="26" fill="#78350f"/>` : ''}
+          <rect x="167" y="192" width="26" height="34" rx="8" fill="${c.skin}" stroke="#0f172a" stroke-width="3"/>
+          <path d="M128 135 Q128 78 180 78 Q232 78 232 135 Q232 196 180 202 Q128 196 128 135 Z" fill="${c.skin}" stroke="#0f172a" stroke-width="3.5"/>
+          ${c.headset ? `<rect x="228" y="132" width="11" height="24" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><path d="M233 154 Q225 174 202 176" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/><circle cx="200" cy="176" r="4" fill="#38bdf8"/>` : ''}
+          <path d="M124 132 Q126 68 180 68 Q234 68 236 132 Q220 98 196 112 Q180 92 162 114 Q142 98 124 132 Z" fill="${c.hair}" stroke="#0f172a" stroke-width="3.5"/>
+          <path d="M146 126 Q158 120 168 125" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M192 125 Q202 120 214 126" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="158" cy="142" rx="8" ry="10" fill="#0f172a"/>
+          <ellipse cx="202" cy="142" rx="8" ry="10" fill="#0f172a"/>
+          <circle cx="155" cy="138" r="3" fill="#ffffff"/>
+          <circle cx="199" cy="138" r="3" fill="#ffffff"/>
+          ${c.glasses ? `<circle cx="158" cy="142" r="15" fill="none" stroke="#0f172a" stroke-width="3"/><circle cx="202" cy="142" r="15" fill="none" stroke="#0f172a" stroke-width="3"/><line x1="173" y1="141" x2="187" y2="141" stroke="#0f172a" stroke-width="3"/>` : ''}
+          ${isExcited ? `<path d="M168 172 Q180 188 192 172 Z" fill="#fb7185" stroke="#0f172a" stroke-width="2.5"/>` : isCaution ? `<path d="M170 176 Q180 171 190 176" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>` : `<path d="M168 172 Q180 183 192 172" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>`}
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       7. CHAPTER SWITCHING, CORE SCENE RENDERING & NAVIGATION
+       ========================================================================== */
+    function selectTitleChapter(chapNum) {
+      playTapSfx();
+      state.chapter = chapNum;
+      state.index = 0;
+      document.getElementById('titleChap13').classList.toggle('selected', chapNum === 13);
+      document.getElementById('titleChap14').classList.toggle('selected', chapNum === 14);
+      document.getElementById('startBtnLabel').textContent = `▶ Start Meeting ${chapNum} Simulation`;
+
+      const chap = CHAPTERS[chapNum];
+      document.getElementById('titleCastGrid').innerHTML = chap.cast.map((c) => `
+        <div class="cast-card" style="border-color:${c.color}55;">
+          <div class="cast-name" style="color:${c.color};">${c.name}</div>
+          <div class="cast-role">${c.role}</div>
+        </div>
+      `).join('');
+    }
+
+    function switchChapter(chapNum) {
+      if (state.chapter === chapNum) return;
+      playTapSfx();
+      stopAutoPlay();
+      stopCurrentVoice();
+      state.chapter = chapNum;
+      state.index = 0;
+      state.lastSpeaker = null;
+      state.currentBgmName = null;
+      selectTitleChapter(chapNum);
+      renderScene(true);
+      showToast(`Switched to Chapter ${chapNum === 13 ? '1: Meeting 13' : '2: Meeting 14'}`);
+    }
+
+    function startExperience() {
+      document.getElementById('titleOverlay').classList.add('hidden');
+      unlockAudioContext();
+      playTapSfx();
+      state.lastSpeaker = null;
+      renderScene(true);
+    }
+
+    function renderScene(withMotion = true) {
+      const chap = CHAPTERS[state.chapter];
+      const line = chap.script[state.index];
+      const stageInfo = chap.stages[line.stage];
+      const charInfo = chap.characters[line.speaker];
+      const speakerChanged = state.lastSpeaker !== line.speaker;
+
+      // Update HUD Chapter & Labels
+      document.getElementById('hudChap13').classList.toggle('active', state.chapter === 13);
+      document.getElementById('hudChap14').classList.toggle('active', state.chapter === 14);
+      document.getElementById('hudSubLabel').textContent = chap.sub;
+      document.getElementById('hudTitleLabel').textContent = chap.title;
+      document.getElementById('refBtnLabel').textContent = chap.refBtnLabel;
+      document.getElementById('outBtnLabel').textContent = chap.outBtnLabel;
+      document.getElementById('scoreValue').textContent = state.scores[state.chapter];
+
+      // Show Live Clock Pill only for Meeting 14
+      document.getElementById('liveClockPill').classList.toggle('hidden', state.chapter !== 14);
+
+      // Update Stage Pills
+      for (let s = 1; s <= 4; s++) {
+        const pill = document.getElementById(`stagePill${s}`);
+        if (pill) {
+          pill.textContent = chap.stagePills[s - 1];
+          pill.classList.toggle('active', s === line.stage);
+        }
+      }
+      document.getElementById('stageTitleLabel').textContent = stageInfo.title;
+      document.getElementById('stageTimeLabel').textContent = stageInfo.time;
+
+      // Update Background
+      const bgImg = document.getElementById('bgImg');
+      const bgSvgHost = document.getElementById('bgSvgHost');
+      if (state.uploadedBg[stageInfo.bg]) {
+        bgImg.src = state.uploadedBg[stageInfo.bg];
+        bgImg.style.opacity = '1';
+        bgSvgHost.style.opacity = '0';
+      } else {
+        bgImg.style.opacity = '0';
+        bgSvgHost.innerHTML = buildBackgroundSvg(stageInfo.bg);
+        bgSvgHost.style.opacity = '1';
+      }
+
+      // Sync BGM
+      syncStageBgm(stageInfo.bgm, line.stage);
+
+      // Render Active Character
+      const animWrap = document.getElementById('charAnimWrap');
+      const renderHost = document.getElementById('charRenderHost');
+      const previousSprite = renderHost.getAttribute('data-current-sprite');
+      const spriteChanged = previousSprite !== line.sprite;
+
+      if (withMotion && (speakerChanged || spriteChanged)) {
+        animWrap.classList.remove('anim-fade-in');
+        void animWrap.offsetWidth;
+        animWrap.classList.add('anim-fade-in');
+      }
+
+      const expectedMode = state.uploadedSprites[line.sprite] ? 'img' : 'svg';
+      const currentMode = renderHost.getAttribute('data-render-mode');
+
+      if (spriteChanged || currentMode !== expectedMode || !renderHost.innerHTML) {
+        renderHost.setAttribute('data-current-sprite', line.sprite);
+        renderHost.setAttribute('data-render-mode', expectedMode);
+        if (state.uploadedSprites[line.sprite]) {
+          renderHost.innerHTML = `<img src="${state.uploadedSprites[line.sprite]}" alt="${charInfo.name}" class="char-sprite-img" />`;
+        } else {
+          renderHost.innerHTML = `<div class="char-svg-box">${buildCharacterSvg(line.speaker, line.sprite)}</div>`;
+        }
+      }
+
+      // Play Voiceover / SFX
+      stopCurrentVoice();
+      if (withMotion && state.audioOn) {
+        const uploadedVoiceUrl = state.uploadedVoices[line.voice];
+        if (uploadedVoiceUrl) {
+          voiceAudio.src = uploadedVoiceUrl;
+          voiceAudio.play().catch(() => {});
+        } else {
+          if (speakerChanged) playSpeakerWhoosh();
+          playEmotionChime(line.sfx);
+        }
+      }
+      state.lastSpeaker = line.speaker;
+
+      // Update Dialogue Box
+      const speakerBadge = document.getElementById('speakerBadge');
+      speakerBadge.textContent = charInfo.name;
+      speakerBadge.className = charInfo.badgeClass;
+
+      document.getElementById('roleBadge').textContent = charInfo.role;
+      document.getElementById('lineCounterPill').textContent = `${state.index + 1} / ${chap.script.length}`;
+      document.getElementById('stageDirection').textContent = line.direction;
+      document.getElementById('dialogueLineText').innerHTML = line.html;
+
+      // Update Prev / Next Buttons
+      document.getElementById('prevBtn').disabled = state.index === 0;
+      const isLastOverall = state.index === chap.script.length - 1;
+      const isStageEnd = isLastOverall || chap.script[state.index + 1].stage !== line.stage;
+      const completedSet = state.completedQuizzes[state.chapter];
+
+      const nextText = document.getElementById('nextBtnText');
+      if (isLastOverall && completedSet.has(4)) {
+        nextText.textContent = chap.outBtnLabel;
+      } else if (isStageEnd && !completedSet.has(line.stage)) {
+        nextText.textContent = `Stage ${line.stage} Quiz`;
+      } else {
+        nextText.textContent = 'Next';
+      }
+    }
+
+    function advanceDialogue() {
+      unlockAudioContext();
+      const chap = CHAPTERS[state.chapter];
+      const currentLine = chap.script[state.index];
+      const isLastOverall = state.index === chap.script.length - 1;
+      const isStageBoundary = isLastOverall || chap.script[state.index + 1].stage !== currentLine.stage;
+      const completedSet = state.completedQuizzes[state.chapter];
+
+      if (isStageBoundary && !completedSet.has(currentLine.stage)) {
+        stopAutoPlay();
+        state.pendingNextStage = isLastOverall ? 'OUTPUT' : currentLine.stage + 1;
+        openStageQuiz(currentLine.stage);
+        return;
+      }
+
+      if (isLastOverall) {
+        stopAutoPlay();
+        openOutputModal();
+        return;
+      }
+
+      state.index++;
+      renderScene(true);
+    }
+
+    function prevDialogue() {
+      if (state.index <= 0) return;
+      playTapSfx();
+      state.index--;
+      renderScene(true);
+    }
+
+    function jumpToStage(stageNum) {
+      playTapSfx();
+      const targetIdx = CHAPTERS[state.chapter].script.findIndex((item) => item.stage === stageNum);
+      if (targetIdx !== -1) {
+        state.index = targetIdx;
+        renderScene(true);
+      }
+    }
+
+    /* ==========================================================================
+       8. STAGE CHECKPOINT QUIZZES
+       ========================================================================== */
+    function openStageQuiz(stageNum) {
+      const q = CHAPTERS[state.chapter].quizzes[stageNum];
+      if (!q) return;
+      playTapSfx();
+
+      document.getElementById('quizStageHeading').textContent = `M${state.chapter} Stage ${stageNum} Checkpoint`;
+      document.getElementById('quizTrapDesc').textContent = q.trap;
+      document.getElementById('quizPromptText').textContent = q.question;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+
+      const host = document.getElementById('quizOptionsHost');
+      host.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" class="quiz-option-btn" id="quizOpt_${idx}" onclick="answerQuiz(${stageNum}, ${idx})">
+          <strong>${String.fromCharCode(65 + idx)}.</strong> ${opt.text}
+        </button>
+      `).join('');
+
+      openModal('quizModal');
+    }
+
+    function answerQuiz(stageNum, chosenIdx) {
+      const chap = CHAPTERS[state.chapter];
+      const q = chap.quizzes[stageNum];
+      const chosen = q.options[chosenIdx];
+      playQuizTone(chosen.correct);
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`quizOpt_${idx}`);
+        btn.disabled = true;
+        if (opt.correct) btn.classList.add('correct');
+        else if (idx === chosenIdx) btn.classList.add('wrong');
+      });
+
+      const completedSet = state.completedQuizzes[state.chapter];
+      if (!completedSet.has(stageNum)) {
+        completedSet.add(stageNum);
+        if (chosen.correct) {
+          state.scores[state.chapter] += 100;
+          document.getElementById('scoreValue').textContent = state.scores[state.chapter];
+        }
+      }
+
+      const fbTitle = document.getElementById('quizFeedbackTitle');
+      fbTitle.textContent = chosen.correct ? '✅ Excellent! +100 Mastery Points' : '💡 Review the Best Target Formula';
+      fbTitle.style.color = chosen.correct ? '#6ee7b7' : '#fde68a';
+
+      document.getElementById('quizFeedbackText').textContent = q.explanation;
+      document.getElementById('quizCitationText').textContent = q.citation;
+      document.getElementById('quizContinueLabel').textContent =
+        stageNum === 4 ? `View ${chap.outBtnLabel} →` : `Proceed to Stage ${stageNum + 1} →`;
+
+      document.getElementById('quizFeedbackBox').classList.remove('hidden');
+    }
+
+    function continueAfterQuiz() {
+      playTapSfx();
+      closeModal('quizModal');
+      if (state.pendingNextStage === 'OUTPUT') {
+        openOutputModal();
+      } else if (typeof state.pendingNextStage === 'number') {
+        jumpToStage(state.pendingNextStage);
+      }
+      state.pendingNextStage = null;
+    }
+
+    /* ==========================================================================
+       9. CONTEXT-AWARE REFERENCE & ARTIFACT MODALS (M13 vs M14)
+       ========================================================================== */
+    function openReferenceModal() {
+      playTapSfx();
+      const title = document.getElementById('refModalTitle');
+      const body = document.getElementById('referenceModalBody');
+
+      if (state.chapter === 13) {
+        title.textContent = '🆘 Meeting 13: Virtual & Group Survival Phrases';
+        body.innerHTML = `
+          <p style="margin:0 0 10px 0;font-size:12px;color:#94a3b8;">From Simon Sweeney Unit 12 &amp; DK Business English Unit 42. Tap 🗣️ to listen.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${M13_SURVIVAL_PHRASES.map((item, idx) => `
+              <div style="padding:10px 12px;border-radius:11px;background:rgba(15,23,42,0.92);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:2px;">${item.situation}</div>
+                  <div style="font-size:13px;color:#f8fafc;">${item.phrase}</div>
+                </div>
+                <button type="button" class="ctrl-btn ctrl-btn-tts" style="min-height:34px;padding:0 9px;flex-shrink:0;" onclick="speakLineTTS(M13_SURVIVAL_PHRASES[${idx}].speak)">🗣️</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        title.textContent = '🆘 Meeting 14: Time Zone Matrix, Formulas & AI Audit';
+        body.innerHTML = `
+          <div style="font-size:11px;font-weight:800;color:#fbbf24;text-transform:uppercase;margin-bottom:6px;">1. Time Zone Matrix (Jakarta WIB vs. Singapore UTC+8)</div>
+          <div class="minutes-table-wrap">
+            <table class="minutes-table">
+              <thead><tr><th>Milestone</th><th>Jakarta (WIB)</th><th>Singapore (SGT)</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Vector Logo Submission</strong></td><td>Wed 13:00 WIB</td><td>Wed 14:00 SGT</td><td><span class="status-badge-pending">Hard Pre-condition</span></td></tr>
+                <tr><td><strong>Batch 1 Priority (20)</strong></td><td>Thu 14:00 WIB</td><td>Thu 15:00 SGT</td><td><span class="status-badge-confirmed">Workable Compromise</span></td></tr>
+                <tr><td><strong>Batch 2 Morning (20)</strong></td><td>Fri 08:30 WIB</td><td>Fri 09:30 SGT</td><td><span class="status-badge-confirmed">On-Time Arrival</span></td></tr>
+                <tr style="background:rgba(244,63,94,0.08);"><td><strong>Standard Air Freight</strong></td><td>Fri 15:00 WIB</td><td>Fri 16:00 SGT</td><td><span class="status-badge-trap">TRAP (5h late)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:11px;font-weight:800;color:#38bdf8;text-transform:uppercase;margin-bottom:6px;">2. Three Universal Spoken Formulas</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+            ${M14_UNIVERSAL_FORMULAS.map((item, idx) => `
+              <div style="padding:9px 11px;border-radius:11px;background:rgba(15,23,42,0.92);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#fbbf24;">${item.goal}</div>
+                  <div style="font-size:12.5px;color:#f8fafc;">${item.phrase}</div>
+                  <div style="font-size:10.5px;color:#94a3b8;">🎙️ ${item.anchor}</div>
+                </div>
+                <button type="button" class="ctrl-btn ctrl-btn-tts" style="min-height:34px;padding:0 9px;flex-shrink:0;" onclick="speakLineTTS(M14_UNIVERSAL_FORMULAS[${idx}].speak)">🗣️</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      openModal('referenceModal');
+    }
+
+    function openOutputModal() {
+      playTapSfx();
+      const sub = document.getElementById('outModalSub');
+      const title = document.getElementById('outModalTitle');
+      const body = document.getElementById('outputModalBody');
+      const nextChapBtn = document.getElementById('nextChapterCta');
+
+      if (state.chapter === 13) {
+        sub.textContent = 'Sub-CPMK 4.2 • Meeting 13 Artifact #4.1';
+        title.textContent = '📋 4-Column Action Minutes Matrix';
+        nextChapBtn.classList.remove('hidden');
+        body.innerHTML = `
+          <div class="minutes-table-wrap">
+            <table class="minutes-table">
+              <thead><tr><th>Action Item / Task</th><th>Owner</th><th>Deadline (WIB)</th><th>Approval &amp; Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Finalize student headcount &amp; dietary preferences</strong></td><td>Sinta</td><td>Wed, 15:00 WIB</td><td><span class="status-badge-confirmed">CONFIRMED (Internal)</span></td></tr>
+                <tr><td><strong>Verify cafe banquet package &amp; deposit terms</strong></td><td>Rafi</td><td>Thu, 10:00 WIB</td><td><span class="status-badge-confirmed">CONFIRMED (Internal)</span></td></tr>
+                <tr><td><strong>Complete custom farewell t-shirt graphic draft</strong></td><td>Maya</td><td>Thu, 12:00 WIB</td><td><span class="status-badge-confirmed">CONFIRMED (Internal)</span></td></tr>
+                <tr style="background:rgba(245,158,11,0.08);"><td><strong>Class Fund Budget &amp; Payment Authorization</strong></td><td>Adit &amp; Team</td><td>Thu, 14:00 WIB</td><td><span class="status-badge-pending">PENDING LECTURER APPROVAL</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        sub.textContent = 'Sub-CPMK 4.2 • Meeting 14 Capstone Artifact';
+        title.textContent = '📋 5-Box Collaborative Solution Plan';
+        nextChapBtn.classList.add('hidden');
+        body.innerHTML = `
+          <div class="minutes-table-wrap">
+            <table class="minutes-table">
+              <thead><tr><th>Negotiation Element</th><th>Agreed Operational Terms</th><th>Authority Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Shared Project Objective</strong></td><td>Secure 40 custom farewell t-shirts for Friday 10:00 WIB gathering within standard class fund budget.</td><td><span class="status-badge-confirmed">Agreed by Both Teams</span></td></tr>
+                <tr><td><strong>2. Primary Working Deadlines</strong></td><td>Logo: <strong>Wed 13:00 WIB</strong> (14:00 SGT) • Batch 1 (20): <strong>Thu 14:00 WIB</strong> • Batch 2 (20): <strong>Fri 08:30 WIB</strong></td><td><span class="status-badge-confirmed">CONFIRMED (Maya &amp; Alex)</span></td></tr>
+                <tr><td><strong>3. Cost &amp; Freight Terms</strong></td><td>Standard quoted price ($8.50 / Rp 135.000 per shirt). Zero rush fee. Split courier cost absorbed by vendor.</td><td><span class="status-badge-confirmed">CONFIRMED (Contingent on logo)</span></td></tr>
+                <tr style="background:rgba(245,158,11,0.08);"><td><strong>4. Class Fund Disbursement</strong></td><td>Total order value disbursement from class bank account.</td><td><span class="status-badge-pending">PENDING LECTURER APPROVAL (Wed 12:00)</span></td></tr>
+                <tr><td><strong>5. Contingency Fallback</strong></td><td>If Batch 1 is delayed past 17:00 WIB Thursday, vendor provides instant full credit &amp; local print vouchers.</td><td><span class="status-badge-confirmed">Agreed Fallback Protocol</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      openModal('outputModal');
+    }
+
+    function goToChapter14FromOutput() {
+      closeModal('outputModal');
+      switchChapter(14);
+    }
+
+    function copyOutputText() {
+      playTapSfx();
+      const text = state.chapter === 13
+        ? [
+            'EOP MEETING 13 — 4-COLUMN ACTION MINUTES MATRIX',
+            '1. Finalize student headcount & dietary preferences | Owner: Sinta | Deadline: Wednesday, 15:00 WIB | Status: CONFIRMED (Internal)',
+            '2. Verify cafe banquet package & deposit terms | Owner: Rafi | Deadline: Thursday, 10:00 WIB | Status: CONFIRMED (Internal)',
+            '3. Complete custom farewell t-shirt graphic draft | Owner: Maya | Deadline: Thursday, 12:00 WIB | Status: CONFIRMED (Internal)',
+            '4. Class Fund Budget & Payment Authorization | Owner: Adit & Team | Deadline: Thursday, 14:00 WIB | Status: PENDING LECTURER APPROVAL'
+          ].join('\n')
+        : [
+            'EOP MEETING 14 — 5-BOX COLLABORATIVE SOLUTION PLAN',
+            '1. Shared Objective: 40 custom t-shirts for Friday 10:00 WIB within budget | Status: Agreed by Both Teams',
+            '2. Deadlines: Logo Wed 13:00 WIB (14:00 SGT); Batch 1 Thu 14:00 WIB; Batch 2 Fri 08:30 WIB | Status: CONFIRMED',
+            '3. Cost & Freight: Standard quote ($8.50 / Rp 135.000), zero rush fee, split courier absorbed | Status: CONFIRMED',
+            '4. Class Fund Disbursement: Total order disbursement | Status: PENDING LECTURER APPROVAL (Wed 12:00)',
+            '5. Contingency Fallback: Instant credit & local print vouchers if delayed past Thu 17:00 WIB | Status: Agreed'
+          ].join('\n');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Meeting ${state.chapter} artifact copied to clipboard!`);
+      } catch (e) {
+        showToast('Use Print / PDF to export.');
+      }
+    }
+
+    function downloadOutputCsv() {
+      playTapSfx();
+      const rows = state.chapter === 13
+        ? [
+            ['Action Item / Task', 'Assigned Owner', 'Deadline (WIB)', 'Approval & Progress Status'],
+            ['Finalize student headcount & dietary preferences', 'Sinta', 'Wednesday 15:00 WIB', 'CONFIRMED (Internal)'],
+            ['Verify cafe banquet package & deposit terms', 'Rafi', 'Thursday 10:00 WIB', 'CONFIRMED (Internal)'],
+            ['Complete custom farewell t-shirt graphic draft', 'Maya', 'Thursday 12:00 WIB', 'CONFIRMED (Internal)'],
+            ['Class Fund Budget & Payment Authorization', 'Adit & Team', 'Thursday 14:00 WIB', 'PENDING LECTURER APPROVAL']
+          ]
+        : [
+            ['Negotiation Element', 'Agreed Operational Terms', 'Authority Status'],
+            ['Shared Project Objective', 'Secure 40 custom farewell t-shirts for Friday 10:00 WIB gathering within standard class fund budget.', 'Agreed by Both Teams'],
+            ['Primary Working Deadlines', 'Logo: Wed 13:00 WIB (14:00 SGT) | Batch 1: Thu 14:00 WIB | Batch 2: Fri 08:30 WIB', 'CONFIRMED (Maya & Alex)'],
+            ['Cost & Freight Terms', 'Standard quoted price ($8.50 / Rp 135.000). Zero rush fee. Split courier cost absorbed.', 'CONFIRMED (Contingent on logo)'],
+            ['Class Fund Disbursement', 'Total order value disbursement from class bank account.', 'PENDING LECTURER APPROVAL (Wed 12:00)'],
+            ['Contingency Fallback', 'Instant full credit and local print vouchers if Batch 1 delayed past Thursday 17:00 WIB.', 'Agreed Fallback Protocol']
+          ];
+      const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `EOP_Meeting${state.chapter}_Artifact.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported EOP_Meeting${state.chapter}_Artifact.csv`);
+    }
+
+    /* ==========================================================================
+       10. SPEECH SYNTHESIS, AUTO-PLAY, MODALS & GESTURES
+       ========================================================================== */
+    function speakLineTTS(customText = null) {
+      playTapSfx();
+      stopCurrentVoice();
+
+      if (!customText) {
+        const currentLine = CHAPTERS[state.chapter].script[state.index];
+        const uploadedVoiceUrl = state.uploadedVoices[currentLine.voice];
+        if (uploadedVoiceUrl) {
+          voiceAudio.src = uploadedVoiceUrl;
+          voiceAudio.play().catch(() => {});
+          return;
+        }
+      }
+
+      const textToSpeak = customText || CHAPTERS[state.chapter].script[state.index].tts;
+      try {
+        if ('speechSynthesis' in window) {
+          const utter = new SpeechSynthesisUtterance(textToSpeak);
+          utter.lang = 'en-US';
+          utter.rate = 0.94;
+          utter.onstart = () => setSpeakingVisual(true);
+          utter.onend = () => setSpeakingVisual(false);
+          utter.onerror = () => setSpeakingVisual(false);
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('Speech synthesis not supported on this browser.');
+        }
+      } catch (e) {}
+    }
+
+    function toggleAutoPlay() {
+      playTapSfx();
+      state.autoPlay = !state.autoPlay;
+      const btn = document.getElementById('autoBtn');
+      btn.classList.toggle('active', state.autoPlay);
+      document.getElementById('autoLabel').textContent = state.autoPlay ? 'Auto ON' : 'Auto';
+
+      if (state.autoPlay) {
+        state.autoTimer = setInterval(() => {
+          if (isAnyModalOpen()) return;
+          advanceDialogue();
+        }, 4300);
+        showToast('Auto-advance enabled (4.3s per line)');
+      } else {
+        stopAutoPlay();
+      }
+    }
+
+    function stopAutoPlay() {
+      state.autoPlay = false;
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+      const btn = document.getElementById('autoBtn');
+      if (btn) btn.classList.remove('active');
+      const lbl = document.getElementById('autoLabel');
+      if (lbl) lbl.textContent = 'Auto';
+    }
+
+    function openModal(id) {
+      playTapSfx();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      playTapSfx();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function isAnyModalOpen() {
+      return ['titleOverlay', 'quizModal', 'assetModal', 'referenceModal', 'outputModal']
+        .some((id) => !document.getElementById(id).classList.contains('hidden'));
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      banner.textContent = msg;
+      banner.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.remove('show'), 2500);
+    }
+
+    function initSunlightMotes() {
+      const host = document.getElementById('motesLayer');
+      host.innerHTML = Array.from({ length: 14 }).map((_, i) => {
+        const left = (i * 7.1 + 5) % 94;
+        const top = (i * 11.3 + 10) % 64;
+        const size = 4 + (i % 4) * 3;
+        const dur = 6 + (i % 5) * 2;
+        const delay = (i % 6) * 0.8;
+        return `<span class="sun-mote" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+      }).join('');
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length !== 1 || isAnyModalOpen()) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) advanceDialogue();
+        else prevDialogue();
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (isAnyModalOpen()) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        advanceDialogue();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevDialogue();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      autoDetectViewportMode();
+      initSunlightMotes();
+      selectTitleChapter(13);
+      refreshAssetChecklist();
+      autoDetectLocalAssets();
+      renderScene(false);
+    });
+  </script>
+</body>
+</html>
